@@ -6,6 +6,8 @@
 
 ## Error Message Index
 
+*Messages are described in general terms. The exact wording in Designer varies by tool and version.*
+
 Jump to specific errors:
 - [File/Path Errors](#file-and-path-errors)
 - [Data Type Errors](#data-type-errors)
@@ -26,7 +28,7 @@ Jump to specific errors:
 1. Verify the file exists at the specified path
 2. Check for typos in the path
 3. Ensure network drives are connected
-4. Use absolute paths instead of relative
+4. Check relative paths, which start from the folder where the workflow is saved
 5. Check file permissions
 
 ### "Access denied" / "Permission denied"
@@ -36,7 +38,7 @@ Jump to specific errors:
 **Solutions:**
 1. Check file isn't open in another application
 2. Verify folder permissions
-3. Run Alteryx as Administrator (if needed)
+3. Ask the file owner or IT for access if you need it
 4. Check if file is read-only
 
 ### "The process cannot access the file because it is being used"
@@ -62,6 +64,7 @@ Jump to specific errors:
    ```
    ToNumber([StringField])
    ```
+   By default, text that is not a number becomes 0. Use `ToNumber([StringField], 0, 1)` to get Null instead.
 2. Use ToString() for number to string:
    ```
    ToString([NumberField])
@@ -74,7 +77,7 @@ Jump to specific errors:
 **Cause:** Referenced field doesn't exist.
 
 **Solutions:**
-1. Check spelling (case-sensitive)
+1. Check spelling against the Results window
 2. Verify field exists at that point in workflow
 3. Check if field was removed by Select tool
 4. Use square brackets: `[FieldName]`
@@ -105,7 +108,7 @@ Jump to specific errors:
    IF condition THEN x ELSE y ENDIF
    ```
 2. Balance parentheses
-3. Use proper operators (AND, OR, not &&, ||)
+3. Check that every IF has an ELSE and an ENDIF
 4. Check function names and arguments
 
 ### "Unknown function"
@@ -113,7 +116,7 @@ Jump to specific errors:
 **Cause:** Function name is misspelled or doesn't exist.
 
 **Solutions:**
-1. Check spelling (functions are case-insensitive)
+1. Check spelling. Common ones: it is `DateTimeMinutes` and `DateTimeSeconds` (plural), and there is no documented `DateTimeDayOfWeek` (use `DateTimeFormat([Date], "%A")`)
 2. Verify the function exists in Alteryx
 3. Check for extra spaces
 4. Refer to function documentation
@@ -139,7 +142,7 @@ Jump to specific errors:
 1. Check join fields have matching values
 2. Verify data types match (String vs Int)
 3. Check for whitespace differences
-4. Look for case sensitivity issues
+4. Look for upper/lower case differences; the Join tool is case-sensitive
 5. Test with sample data
 
 ### "Cartesian join warning"
@@ -159,7 +162,7 @@ Jump to specific errors:
 **Solutions:**
 1. Rename fields before join using Select
 2. Use Select options in Join configuration
-3. Remove duplicates after join
+3. Remove duplicate columns after the join; right-side copies are prefixed with `Right_`
 
 ---
 
@@ -173,7 +176,7 @@ Jump to specific errors:
 1. Filter data early in workflow
 2. Remove unnecessary columns with Select
 3. Use Auto Field to optimize types
-4. Increase virtual memory
+4. Check for a many-to-many join that multiplies rows
 5. Use In-Database processing
 6. Process data in chunks
 
@@ -209,7 +212,7 @@ Jump to specific errors:
 
 **Solutions:**
 1. Install appropriate ODBC driver
-2. Verify 32-bit vs 64-bit match
+2. Make sure it is the 64-bit driver; Designer no longer supports 32-bit database connections
 3. Configure ODBC in Windows
 4. Restart Alteryx after installing
 
@@ -276,13 +279,15 @@ Jump to specific errors:
 ### Validate Early
 Add validation at the start:
 ```
-[Input]──[Test: Validate]──[Continue]
+[Input]─┬──[Continue]
+        └──[Test: Validate]
 ```
+The Test tool raises an error but does not pass records on.
 
 ### Use Defensive Formulas
 Handle edge cases:
 ```
-IIF([Denominator] = 0, 0, [Numerator]/[Denominator])
+IIF([Denominator] = 0, NULL(), [Numerator]/[Denominator])
 IIF(IsNull([Field]), "Default", [Field])
 ```
 

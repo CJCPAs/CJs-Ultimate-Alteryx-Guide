@@ -10,26 +10,26 @@ When you first open Alteryx Designer, you'll see several key areas. Understandin
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  Menu Bar & Toolbar                                                  │
-├──────────────┬──────────────────────────────────────────────────────┤
-│              │                                                       │
-│   Tool       │                    Canvas                             │
-│   Palette    │              (Your workspace)                         │
-│              │                                                       │
-│              │                                                       │
-│              │                                                       │
-├──────────────┴──────────────────────────────────────────────────────┤
-│                     Configuration Window                             │
+│  Menu Bar & Toolbar                                                 │
 ├─────────────────────────────────────────────────────────────────────┤
-│                     Results Window                                   │
-└─────────────────────────────────────────────────────────────────────┘
+│  Tool Palette                                                       │
+├─────────────────────┬───────────────────────────────────────────────┤
+│                     │                                               │
+│   Configuration     │                 Canvas                        │
+│   Window            │            (Your workspace)                   │
+│                     │                                               │
+│                     ├───────────────────────────────────────────────┤
+│                     │            Results Window                     │
+└─────────────────────┴───────────────────────────────────────────────┘
 ```
+
+This is a typical layout. You can move, resize, or close each window, so yours may look different. To put everything back, use **Options** > **User Settings** > **Restore Defaults**. See [Designer User Interface](https://help.alteryx.com/designer/current/en/get-started/designer-user-interface.html). Release 2026.3 also has an optional "Modern View" preview that looks different.
 
 ---
 
 ## Main Components
 
-### 1. Tool Palette (Left Side)
+### 1. Tool Palette
 
 The Tool Palette contains all available tools organized by category.
 
@@ -49,12 +49,12 @@ The Tool Palette contains all available tools organized by category.
 | **Developer** | Custom code (Python, R, etc.) |
 
 **Using the Tool Palette:**
-- Click a category to expand/collapse it
+- Click a category tab to see its tools
 - Drag tools onto the canvas
 - Right-click tools to add to Favorites
 - Use the search box to find tools quickly
 
-### 2. Canvas (Center)
+### 2. Canvas
 
 The canvas is your main workspace where you build workflows.
 
@@ -67,29 +67,29 @@ The canvas is your main workspace where you build workflows.
 | Select multiple | Click and drag selection box, or Ctrl+Click |
 | Delete | Select and press Delete key |
 | Zoom | Ctrl + Mouse wheel, or View menu |
-| Pan | Middle mouse button drag, or hold Space + drag |
+| Pan | Hold Space + drag |
 
 **Canvas Navigation:**
 - **Overview Window** (View > Overview): Shows minimap of entire workflow
-- **Fit to Window**: Ctrl+0 or View > Fit Workflow to Window
-- **Actual Size**: Ctrl+1 or View > Actual Size
+- **Fit to Window**: Ctrl+0
+- **Zoom**: Ctrl + Plus or Ctrl + Minus
 
-### 3. Configuration Window (Center-Right)
+### 3. Configuration Window
 
 When you select a tool, the Configuration window shows its settings.
 
 **Key Elements:**
 - **Tool name and icon** at the top
 - **Configuration options** specific to each tool
-- **Annotations** tab for adding notes
+- **Annotation** tab for naming the tool and adding notes
 - **Help icon** links to documentation
 
 **Tips:**
-- Settings save automatically as you type
-- Red indicators show required fields
+- Settings apply to the open workflow as you change them, but nothing is saved to disk until you save the workflow
+- When nothing is selected, this window shows settings for the whole workflow
 - Hover over options for tooltips
 
-### 4. Results Window (Bottom)
+### 4. Results Window
 
 After running a workflow, Results shows the data at any selected point.
 
@@ -99,10 +99,10 @@ After running a workflow, Results shows the data at any selected point.
 | **Data grid** | View output data rows and columns |
 | **Metadata** | See field names, types, and sizes |
 | **Messages** | Warnings, errors, and info messages |
-| **Profile** | Data profiling statistics |
+| **Profile** | Data profiling statistics (add a Browse tool to see the full profile) |
 
 **Using Results:**
-- Click any tool to see its output
+- Click any tool to see its output. Without a Browse tool this is a limited preview (1 MB per tool by default), not all of your data
 - Click column headers to sort
 - Use the search box to find values
 - Right-click columns for options
@@ -122,7 +122,7 @@ After running a workflow, Results shows the data at any selected point.
 **Options Menu:**
 - User Settings
 - Advanced Options
-- Performance settings
+- Manage Licenses
 
 **View Menu:**
 - Show/hide interface elements
@@ -132,8 +132,8 @@ After running a workflow, Results shows the data at any selected point.
 **Help Menu:**
 - Documentation
 - Community links
-- Licensing
-- Check for Updates
+- Sample workflows
+- About (shows your version)
 
 ### 6. Toolbar
 
@@ -147,8 +147,7 @@ Quick access buttons for common actions:
 | Button | Function | Shortcut |
 |--------|----------|----------|
 | Run | Execute workflow | Ctrl+R |
-| Stop | Cancel running workflow | Escape |
-| Debug | Step through workflow | - |
+| Stop | Cancel running workflow | Ctrl+R (while running) |
 | Zoom Fit | Fit workflow to window | Ctrl+0 |
 
 ---
@@ -162,43 +161,38 @@ Each tool has anchors for connecting to other tools:
          ●───────────[  Tool  ]───────────●
 ```
 
-**Anchor Types:**
-| Symbol | Meaning |
-|--------|---------|
-| ● (Gray) | Unconnected |
-| ● (Green) | Connected successfully |
-| ● (Red) | Connection error |
-
-**Anchor Labels:**
-- **L** = Left input
-- **R** = Right input
+**Common Anchor Labels:**
+- **L** = Left input (Join); as an output, left records that did not match
+- **R** = Right input (Join); as an output, right records that did not match
+- **J** = Joined records (Join tool)
 - **T** = True output (Filter tool)
 - **F** = False output (Filter tool)
-- **J** = Join output
-- **U** = Unmatched output
+- **U** = Unique records (Unique tool)
+- **D** = Duplicate records (Unique tool)
 
 ---
 
 ## Workflow Properties
 
-Access via **Workflow** menu or right-click the canvas:
+Click an empty area of the canvas. The Configuration window then shows the workflow's own settings. See [Workflow Configuration](https://help.alteryx.com/designer/current/en/workflows/workflow-configuration.html).
 
-**Workflow Tab:**
+**Meta Info Tab:**
 - Workflow name and description
 - Author information
-- Version notes
 
 **Runtime Tab:**
-- Memory settings
-- Temp file location
-- Conveyors (threading) options
+- Memory limit
+- Temporary files location
+- AMP Engine on or off
+- Disable All Browse Tools
+- Enable Performance Profiling
 
 **Events Tab:**
-- Run command on workflow complete
+- Run a command before or after the run
 - Email notifications
 
-**XML View:**
-- Raw workflow configuration (advanced)
+**XML View (advanced):**
+- To see the underlying XML, turn on **Display XML in Properties Window** on the **Advanced** tab of User Settings
 
 ---
 
@@ -211,14 +205,13 @@ Drag the borders between panels to resize them.
 - **View** menu > Toggle panels on/off
 - Panels: Tool Palette, Overview, Configuration, Results
 
-### Layout Options
-- **View** > **Layout** > Choose preset layouts
-- Save custom layouts for different tasks
+### Reset the Layout
+- **Options** > **User Settings** > **Restore Defaults** returns windows to their default positions
 
 ### Dark Mode
-Not natively supported, but:
-- Adjust Windows display settings
-- Use high contrast themes
+Designer has a Dark Mode setting, labeled Beta in the [official documentation](https://help.alteryx.com/current/en/designer/get-started/user-settings/dark-mode.html):
+- **Options** > **User Settings** > **Edit User Settings** > **Themes** tab
+- It covers only some parts of the interface and not the workflow canvas; you can change canvas colors separately
 
 ---
 
@@ -230,7 +223,7 @@ Not natively supported, but:
 | Ctrl+N | New workflow |
 | Ctrl+O | Open workflow |
 | Ctrl+S | Save workflow |
-| Ctrl+R | Run workflow |
+| Ctrl+R | Run or stop workflow |
 | Ctrl+Z | Undo |
 | Ctrl+Y | Redo |
 | Ctrl+A | Select all tools |
@@ -240,22 +233,17 @@ Not natively supported, but:
 | Shortcut | Action |
 |----------|--------|
 | Ctrl+0 | Fit to window |
-| Ctrl+1 | Actual size |
 | Ctrl+Mouse Wheel | Zoom in/out |
 | Space+Drag | Pan canvas |
 
-### Tool Connections
+### Tools and Windows
 | Shortcut | Action |
 |----------|--------|
-| Ctrl+Drag | Copy and connect |
-| Shift+Drag anchor | Connect to multiple |
+| F2 | Open the annotation editor for the selected tool |
+| Ctrl+Shift+B | Add a Browse tool after the selected tool |
+| Ctrl+Alt+C / Ctrl+Alt+R | Show or hide Configuration / Results |
 
-### Workflow Execution
-| Shortcut | Action |
-|----------|--------|
-| Ctrl+R | Run workflow |
-| Escape | Stop workflow |
-| Ctrl+Shift+R | Run with data profile |
+See [Keyboard Shortcuts](../07-Resources/02-Shortcuts.md) or the [official list](https://help.alteryx.com/designer/current/en/get-started/shortcuts-in-alteryx-designer/keyboard-navigation-in-designer.html).
 
 ---
 
@@ -289,17 +277,16 @@ Not natively supported, but:
 ### Organization
 - Add Comment tools to explain sections
 - Use Tool Containers to group related tools
-- Align tools (right-click > Align)
+- Align tools (Ctrl+Shift+Minus for horizontal, Ctrl+Shift+Plus for vertical)
 - Use consistent left-to-right flow
 
 ### Efficiency
 - Learn keyboard shortcuts
 - Add frequent tools to Favorites
 - Use search in Tool Palette
-- Set up custom layouts for different tasks
 
 ### Readability
-- Rename tools for clarity (right-click > Rename)
+- Rename tools for clarity (select the tool and use the Annotation tab)
 - Add annotations to complex configurations
 - Keep workflows flowing left-to-right
 - Avoid crossing connection lines when possible
@@ -313,7 +300,7 @@ Not natively supported, but:
 3. Search for "Formula" in the Tool Palette
 4. Drag an Input Data tool to the canvas
 5. Try zooming in/out on the canvas
-6. Open User Settings (Options > User Settings)
+6. Open User Settings (Options > User Settings > Edit User Settings)
 
 ---
 

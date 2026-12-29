@@ -11,22 +11,24 @@ Tools for reshaping and aggregating data.
 | Tool | Purpose |
 |------|---------|
 | [Summarize](01-Summarize.md) | Group and aggregate data |
-| [Running Total](02-Running-Total.md) | Calculate cumulative values |
-| [Transpose](03-Transpose.md) | Convert columns to rows |
-| [Cross Tab](04-Cross-Tab.md) | Convert rows to columns (pivot) |
-| [Sample](05-Sample.md) | Take subset of rows |
-| [Unique](06-Unique.md) | Remove duplicates |
-| [Tile](07-Tile.md) | Assign records to groups/buckets |
+| [Running Total](02-Other-Transform-Tools.md#running-total) | Calculate cumulative values |
+| [Transpose](02-Other-Transform-Tools.md#transpose) | Convert columns to rows |
+| [Cross Tab](02-Other-Transform-Tools.md#cross-tab) | Convert rows to columns (pivot) |
+| [Sample](../Preparation/04-Other-Preparation-Tools.md#sample) | Take subset of rows |
+| [Unique](../Preparation/04-Other-Preparation-Tools.md#unique) | Remove duplicates |
+| [Tile](../Preparation/04-Other-Preparation-Tools.md#tile) | Assign records to groups/buckets |
+
+*Sample, Unique, and Tile are in the **Preparation** category in the Designer Tool Palette.*
 
 ## Common Transformations
 
 | I want to... | Use |
 |--------------|-----|
 | Sum/Count/Average by group | [Summarize](01-Summarize.md) |
-| Get running totals | [Running Total](02-Running-Total.md) |
-| Pivot columns to rows | [Transpose](03-Transpose.md) |
-| Pivot rows to columns | [Cross Tab](04-Cross-Tab.md) |
-| Remove duplicate rows | [Unique](06-Unique.md) |
+| Get running totals | [Running Total](02-Other-Transform-Tools.md#running-total) |
+| Pivot columns to rows | [Transpose](02-Other-Transform-Tools.md#transpose) |
+| Pivot rows to columns | [Cross Tab](02-Other-Transform-Tools.md#cross-tab) |
+| Remove duplicate rows | [Unique](../Preparation/04-Other-Preparation-Tools.md#unique) |
 
 ---
 

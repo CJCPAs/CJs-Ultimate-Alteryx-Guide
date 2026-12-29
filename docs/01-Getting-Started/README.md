@@ -26,7 +26,7 @@ Introduction → Installation → Interface → First Workflow → Data Types
 
 ## Prerequisites
 
-- Windows 10/11 or Windows Server
+- Windows 11, 64-bit (required from Designer 2025.2; see [system requirements](https://help.alteryx.com/designer/current/en/system-requirements.html))
 - 8 GB RAM minimum (16 GB recommended)
 - Administrator access for installation
 

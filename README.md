@@ -1,15 +1,15 @@
 # CJ's Alteryx Guide
 
-> A comprehensive, community-driven Alteryx learning resource
+> A free, community-driven guide to learning Alteryx Designer
 
 [![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Alteryx Version](https://img.shields.io/badge/Alteryx-2023.1+-orange.svg)](https://www.alteryx.com/)
+[![Alteryx Version](https://img.shields.io/badge/Alteryx-2025.1+-orange.svg)](https://www.alteryx.com/)
 
 ---
 
 > **IMPORTANT: Please Read Before Using This Resource**
 >
-> This guide is for **informational and educational purposes only** and does not constitute professional data engineering, software, or technical advice. The information may contain errors, be incomplete, or become outdated as Alteryx releases new versions. **Always verify information against [official Alteryx documentation](https://help.alteryx.com/)** and test thoroughly before using in production environments. See the [full disclaimer](#-important-disclaimer) below.
+> This guide is for **informational and educational purposes only** and does not constitute professional data engineering, software, or technical advice. The information may contain errors, be incomplete, or become outdated as Alteryx releases new versions. **Always verify information against [official Alteryx documentation](https://help.alteryx.com/)** and test thoroughly before using in production environments. See the [full disclaimer](#important-disclaimer) below.
 
 ---
 
@@ -27,12 +27,14 @@ We believe quality Alteryx learning materials should be accessible to everyone. 
 
 ## Welcome
 
-Whether you're just starting with Alteryx or looking to expand your skills, this guide covers key topics to help you learn. From basic workflow concepts to macros, API integrations, and performance optimization—we aim to provide practical, useful guidance.
+**Who this is for:** people who are new to Alteryx Designer, and analysts, accountants, and finance staff who use it for data preparation, reconciliations, and recurring reports. You do not need to know how to program. The Advanced Topics section assumes you can already build a workflow.
+
+**Before you rely on an example:** the workflows here are described in text and have not been run in Designer. Pages that use the sample data give totals, so you can check your own result.
 
 **What this guide offers:**
-- Practical examples and explanations
+- Worked examples, many with totals to check your result against
 - Progressive learning path from beginner to intermediate topics
-- Sample workflows and datasets for practice
+- Sample datasets and exercises with answers (sample workflow files are not available yet)
 - Troubleshooting guidance for common issues
 - Community-maintained content that improves over time
 
@@ -72,7 +74,7 @@ Documentation for key Alteryx tool categories.
 | [Parse](docs/03-Tools-Reference/Parse/) | Extract and transform text data |
 | [Transform](docs/03-Tools-Reference/Transform/) | Reshape and aggregate your data |
 | [Reporting](docs/03-Tools-Reference/Reporting/) | Create reports and visualizations |
-| [Developer](docs/03-Tools-Reference/Developer/) | Run code and create custom solutions |
+| [Developer](docs/03-Tools-Reference/Developer/) | Test results, control order, run code, and call APIs |
 | [Spatial](docs/03-Tools-Reference/Spatial/) | Geographic and location analysis |
 
 *Note: This reference covers commonly used tools. For complete tool documentation, see [official Alteryx help](https://help.alteryx.com/).*
@@ -93,6 +95,7 @@ Practical examples and guided tutorials.
 - [Report Automation](docs/05-Use-Cases/03-Report-Automation.md)
 - [API Data Extraction](docs/05-Use-Cases/04-API-Data-Extraction.md)
 - [Database Operations](docs/05-Use-Cases/05-Database-Operations.md)
+- [Reconciliation: Bank to Books](docs/05-Use-Cases/06-Reconciliation.md)
 
 ### [6. Troubleshooting](docs/06-Troubleshooting/)
 Common problems and debugging approaches.
@@ -117,6 +120,11 @@ Additional learning materials and references.
 1. Read the [Introduction](docs/01-Getting-Started/01-Introduction.md)
 2. Follow the [Installation Guide](docs/01-Getting-Started/02-Installation.md)
 3. Build [Your First Workflow](docs/01-Getting-Started/04-First-Workflow.md)
+4. Try the [practice exercises](examples/sample-data/EXERCISES.md), and check your answers
+
+**Accounting or finance?** After your first workflow, read [Join](docs/03-Tools-Reference/Join/01-Join.md), [Reconciliation](docs/05-Use-Cases/06-Reconciliation.md), and [Report Automation](docs/05-Use-Cases/03-Report-Automation.md).
+
+**Something not working?** Start with [Troubleshooting](docs/06-Troubleshooting/).
 
 **Already know the basics?** Jump to:
 - [Tools Reference](docs/03-Tools-Reference/) - Find guidance on specific tools
@@ -131,8 +139,8 @@ This repository includes practice materials:
 
 | Folder | Contents |
 |--------|----------|
-| [`examples/workflows/`](examples/workflows/) | Sample .yxmd workflow files |
-| [`examples/sample-data/`](examples/sample-data/) | CSV files for practice |
+| [`examples/workflows/`](examples/workflows/) | Placeholder: no .yxmd files yet; describes what is planned |
+| [`examples/sample-data/`](examples/sample-data/) | Four small CSV files of made-up data, and [exercises with answers](examples/sample-data/EXERCISES.md) |
 
 ---
 
@@ -161,7 +169,7 @@ Reporting      - Creating reports and charts
 Documentation  - Annotations and comments
 Spatial        - Geographic analysis
 Predictive     - Statistical modeling
-Developer      - Custom code integration
+Developer      - Testing, control, code, and APIs
 ```
 
 ---
@@ -196,14 +204,14 @@ For authoritative information, always refer to official Alteryx resources:
 
 - [Alteryx Help Documentation](https://help.alteryx.com/) - Official documentation
 - [Alteryx Community](https://community.alteryx.com/) - Official forums
-- [Alteryx Academy](https://community.alteryx.com/t5/Alteryx-Academy/ct-p/alteryx-academy) - Free official training
-- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenge/bd-p/weeklychallenge) - Practice problems
+- [Alteryx Academy](https://academy.alteryx.com/) - Official training (a separate site from Community)
+- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenges/Weekly-Challenge-Index-amp-Welcome-Page-1/td-p/48275) - Practice problems
 
 ---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 ---
 
@@ -256,4 +264,4 @@ This guide was created with the assistance of artificial intelligence (AI) using
 
 ---
 
-*Last updated: December 2024*
+*Last updated: December 2026*

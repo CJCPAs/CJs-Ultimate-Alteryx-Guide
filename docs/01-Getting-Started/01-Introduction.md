@@ -13,7 +13,7 @@ Think of it as building a data pipeline visually - you can see exactly how your 
 ## Why Use Alteryx?
 
 ### Speed
-Tasks that take hours in Excel or require complex SQL queries can be done in minutes with Alteryx. Once you build a workflow, it can be run repeatedly with a single click.
+Many tasks that are slow and manual in Excel, or that need complex SQL, can be done faster in Alteryx. Once you build a workflow, it can be run repeatedly with a single click.
 
 ### No Coding Required
 While Alteryx supports Python, R, and SQL for advanced users, the vast majority of tasks can be accomplished through the visual interface alone.
@@ -22,10 +22,10 @@ While Alteryx supports Python, R, and SQL for advanced users, the vast majority 
 Save your workflows and run them whenever you need. Update the input data, click Run, and get updated results instantly.
 
 ### Transparency
-Every step of your data transformation is visible on the canvas. Anyone can open your workflow and understand exactly what's happening to the data.
+Every step of your data transformation is visible on the canvas. A reviewer can open your workflow and follow what happens to the data, provided you annotate it well.
 
 ### Scalability
-Handle datasets with millions of rows that would crash Excel. Connect directly to databases, cloud storage, and APIs.
+Handle datasets larger than an Excel worksheet can hold (Excel stops at 1,048,576 rows per sheet). Connect directly to databases, cloud storage, and APIs.
 
 ## Who Uses Alteryx?
 
@@ -51,7 +51,7 @@ Tools are the building blocks of workflows. Each tool performs a specific functi
 - **Filter** - Keeps rows matching criteria
 - **Join** - Combines data from two sources
 - **Formula** - Creates calculated fields
-- **Output Data** - Writes results to files
+- **Output Data** - Writes results to files or databases
 
 ### Canvas
 The canvas is your workspace - the visual area where you drag tools and connect them to build workflows.
@@ -96,8 +96,13 @@ After running a workflow, the Results window shows the output data at any point 
 
 ## Alteryx Products
 
+Product names change often. This list was reviewed in December 2026; check [What's New](https://www.alteryx.com/platform/whats-new) for current names.
+
+### Alteryx One
+The umbrella platform. It includes cloud features and the Windows app that installs and launches Designer (from the 2026.1 release).
+
 ### Alteryx Designer
-The desktop application where you build workflows. This is what most users work with daily.
+The Windows desktop application where you build workflows. This is what most users work with daily, and what this guide covers.
 
 ### Alteryx Server
 Enterprise solution for scheduling workflows, sharing with teams, and governance.
@@ -106,7 +111,7 @@ Enterprise solution for scheduling workflows, sharing with teams, and governance
 Data catalog for discovering and understanding available data sources.
 
 ### Alteryx Auto Insights
-Automated analytics and insights generation.
+Automated analytics and insights generation. The older "Classic" deployment is [scheduled to reach end of life on December 31, 2026](https://help.alteryx.com/aic/en/auto-insights-classic/prepare-data/dataset-requirements.html); the current version is part of Alteryx One.
 
 ### Alteryx Machine Learning
 No-code machine learning model building.
@@ -127,8 +132,8 @@ No-code machine learning model building.
 1. **Alteryx is visual** - Build data processes by connecting tools on a canvas
 2. **No coding required** - Most tasks need zero programming knowledge
 3. **Workflows are reusable** - Build once, run many times
-4. **Everything is transparent** - See exactly how data transforms
-5. **It scales** - Handle large datasets that overwhelm Excel
+4. **Steps are visible** - See how data transforms at each tool
+5. **It scales** - Handle datasets larger than an Excel worksheet
 
 ---
 

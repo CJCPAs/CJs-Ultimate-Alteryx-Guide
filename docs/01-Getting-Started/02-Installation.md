@@ -6,26 +6,30 @@
 
 ## System Requirements
 
+*For current releases, as of December 2026. Source: [Designer System Requirements](https://help.alteryx.com/designer/current/en/system-requirements.html).*
+
 ### Minimum Requirements
 | Component | Requirement |
 |-----------|-------------|
-| **Operating System** | Windows 10/11 (64-bit) or Windows Server 2016+ |
-| **Processor** | Intel or AMD x64 processor |
+| **Operating System** | Windows 11 (64-bit). Windows 10 is not supported from Designer 2025.2. 32-bit and ARM are not supported |
+| **Processor** | 4 cores, 2.5 GHz or faster |
 | **RAM** | 8 GB minimum |
-| **Storage** | 10 GB free space |
-| **Display** | 1024 x 768 resolution |
+| **Storage** | 500 GB to 1 TB |
 
-### Recommended Requirements
+For Windows Server, check the requirements page for your exact Designer or [Alteryx One app](https://help.alteryx.com/platform/en/alteryx-one-app/system-requirements.html) version.
+
+### Recommended for High Performance
 | Component | Recommendation |
 |-----------|----------------|
 | **RAM** | 16 GB or more |
-| **Storage** | SSD with 50+ GB free |
-| **Processor** | Multi-core processor (4+ cores) |
-| **Display** | 1920 x 1080 or higher |
+| **Storage** | SSD, with plenty of free space for temporary files |
+
+### Supported Versions
+Alteryx stops supporting each release after a set date. As of December 2026, the supported Designer releases include 2025.1 (to May 13, 2027), 2025.2 (to December 3, 2027), 2026.1 (to May 7, 2028), and 2026.3 (to October 14, 2028), the most recent. Release 2024.1 and earlier are out of support. Check the [version support policy](https://help.alteryx.com/release-notes/en/version-support-policy.html) before you install or upgrade.
 
 ### Important Notes
 - Alteryx Designer runs **only on Windows**
-- Mac users need virtualization (Parallels, VMware) or cloud solutions
+- Mac users need a Windows 11 x64 environment or a cloud option. On Apple silicon Macs, Parallels and similar products run the ARM version of Windows, which is not supported
 - More RAM = better performance with large datasets
 - SSD storage significantly improves workflow speed
 
@@ -34,34 +38,36 @@
 ## Download Options
 
 ### 1. Free Trial
-Get a 14-day free trial of Alteryx Designer:
-1. Visit [alteryx.com/free-trial](https://www.alteryx.com/designer-trial/free-trial)
-2. Fill out the registration form
-3. Download the installer
-4. Receive your trial license via email
+Alteryx offers a 30-day trial through Alteryx One (as of December 2026):
+1. Read the current terms on the [Alteryx One trial page](https://help.alteryx.com/platform/en/getting-started-with-alteryx-one/alteryx-one-trial.html)
+2. Sign up for an Alteryx One account
+3. Install Designer through the Alteryx One app
+4. Sign in. The trial does not use a license key, and offline activation and Support access are not included
 
 ### 2. Licensed Version
 If your organization has Alteryx licenses:
 1. Contact your IT department or Alteryx administrator
-2. Obtain the installer and license key
+2. Obtain access through Alteryx One, or an installer and license key
 3. Follow enterprise installation procedures
 
-### 3. Alteryx for Good
-Non-profits may qualify for free licenses:
-- Visit [alteryx.com/alteryx-for-good](https://www.alteryx.com/alteryx-for-good)
+### 3. Nonprofit Programs
+Alteryx has offered nonprofit licensing in the past. We could not confirm the current terms, so ask Alteryx directly.
 
 ### 4. Academic Program
-Students and educators can access free licenses:
-- Visit [community.alteryx.com/t5/Alteryx-Academy](https://community.alteryx.com/t5/Alteryx-Academy/ct-p/alteryx-academy)
+The SparkED program offers free licenses to eligible students and educators:
+- Visit [alteryx.com/sparked](https://www.alteryx.com/sparked) for current eligibility and terms
 
 ---
 
 ## Installation Steps
 
+**From Designer 2026.1, you install and upgrade Designer through the Alteryx One Windows app.** There is no separate Designer installer. Sign in to the app and follow its prompts, or see [Download and Install](https://help.alteryx.com/platform/en/platform/license-and-activate-with-alteryx-one/download-and-install-a-product.html). The steps below describe the standalone installer used by earlier releases.
+
 ### Step 1: Run the Installer
-1. Double-click the downloaded `.exe` file
-2. If prompted by Windows Security, click **Run anyway**
-3. Accept the license agreement
+1. Download the installer only from Alteryx or your IT department
+2. Double-click the `.exe` file
+3. If Windows shows a security warning, check that the publisher is Alteryx, Inc. If it is not, or shows as unknown, stop and ask IT. Do not click past the warning
+4. Accept the license agreement
 
 ### Step 2: Choose Installation Type
 - **Typical** - Recommended for most users (installs all features)
@@ -77,28 +83,28 @@ Considerations:
 
 ### Step 4: Complete Installation
 1. Click **Install**
-2. Wait for installation to complete (5-15 minutes)
+2. Wait for installation to complete (time varies by computer)
 3. Click **Finish**
 
 ---
 
 ## Activation
 
+How you activate depends on your release and license type.
+
+### Sign In with Alteryx One
+From Designer 2026.3, no separate activation is needed when you launch Designer from a signed-in Alteryx One app.
+
 ### License Key Activation
 1. Launch Alteryx Designer
-2. Go to **Help** > **Manage Licenses**
-3. Enter your license key
-4. Click **Activate**
+2. Go to **Options** > **Manage Licenses** > **Activate New License**
+3. Enter your license key and follow the prompts
 
 ### Offline Activation
-If your computer doesn't have internet access:
-1. Go to **Help** > **Manage Licenses** > **Offline Activation**
-2. Generate an activation request file
-3. Upload the file at [licenses.alteryx.com](https://licenses.alteryx.com)
-4. Download and import the response file
+If your computer doesn't have internet access, use the **Activate with File** option in the same place. Follow the current steps in [Manage Licenses in Alteryx Designer](https://help.alteryx.com/platform/en/license-and-activate/license-and-activate-with-license-keys/manage/manage-licenses-in-alteryx-designer.html).
 
 ### Trial Activation
-Trial licenses typically activate automatically after download. Check your email for the license key if needed.
+Trials run through your Alteryx One sign-in. They do not come with a license key.
 
 ---
 
@@ -109,28 +115,24 @@ Go to **Options** > **User Settings** > **Edit User Settings**
 
 **Recommended settings:**
 
-#### General Tab
-- **Default Workflow Directory**: Set to your preferred folder
-- **Temp Files Directory**: Use an SSD location if available
-
-#### Canvas Tab
-- **Connection Progress**: Show (helps debugging)
-- **Zoom**: Adjust default zoom level for your display
-
 #### Defaults Tab
-- **Default Input Format Settings**: Configure date formats, delimiters
-- **Default Output Format Settings**: Set preferred output options
+- **Temporary Directory**: Use an SSD location with plenty of free space if available
+- **Memory Limit**: Leave at the default unless you have a specific reason to change it
+
+*Tab names and options vary by version. See [User Settings](https://help.alteryx.com/designer/current/en/get-started/user-settings.html).*
 
 ### Install Data Drivers
 For database connectivity, install appropriate drivers:
 
 | Database | Driver Needed |
 |----------|---------------|
-| SQL Server | SQL Server Native Client or ODBC Driver |
-| Oracle | Oracle Client |
+| SQL Server | Current Microsoft ODBC Driver for SQL Server |
+| Oracle | Oracle client or ODBC driver |
 | PostgreSQL | PostgreSQL ODBC Driver |
 | MySQL | MySQL ODBC Connector |
 | Snowflake | Snowflake ODBC Driver |
+
+Use 64-bit drivers. Alteryx ended support for 32-bit database connections in 2021. The SQL Server, Oracle, and DB2 **OLE DB** connectors reach end of life in December 2026, so use ODBC or another supported option for new work ([Alteryx SQL Server page](https://help.alteryx.com/current/en/designer/data-sources/microsoft-sql-server-2012,-2014,-2016,-2019,-and-2022.html)).
 
 ### Configure Proxy Settings (If Required)
 For corporate networks with proxy servers:
@@ -150,7 +152,7 @@ For corporate networks with proxy servers:
 5. Verify data appears in the Results window
 
 ### Check Tool Availability
-1. Go to the Tool Palette on the left side
+1. Go to the Tool Palette
 2. Ensure all tool categories are visible
 3. Search for "Formula" - tool should appear
 
@@ -160,8 +162,8 @@ For corporate networks with proxy servers:
 
 ### Issue: Installation Fails
 **Solutions:**
-- Run installer as Administrator
-- Disable antivirus temporarily
+- Check whether you need administrator rights, and ask IT if you do not have them
+- Ask IT whether security software is blocking the install, and have them add an exception. Do not turn off antivirus protection yourself
 - Ensure sufficient disk space
 - Check Windows Event Viewer for errors
 
@@ -176,11 +178,11 @@ For corporate networks with proxy servers:
 **Solutions:**
 - Re-run installer and select **Repair**
 - Ensure you have the correct Alteryx product (Designer vs. Server)
-- Some tools require additional licenses (Predictive, Spatial)
+- Predictive tools and the R Tool need a [separate Predictive Tools install](https://help.alteryx.com/designer/current/en/tools/developer/r-tool.html) that matches your Designer version
+- Some tools or data packages need an additional license
 
 ### Issue: Slow Performance After Install
 **Solutions:**
-- Increase Windows virtual memory
 - Move temp directory to SSD
 - Close unnecessary background applications
 - Check Alteryx system requirements
@@ -190,13 +192,15 @@ For corporate networks with proxy servers:
 ## Updating Alteryx
 
 ### Check for Updates
-Go to **Help** > **Check for Updates**
+From 2026.1, upgrade through the Alteryx One app. In earlier releases, go to **Help** > **Check for Updates**. On a managed computer, ask IT first.
 
 ### Update Best Practices
 1. **Backup workflows** before updating
 2. **Test critical workflows** after updating
 3. **Read release notes** for breaking changes
 4. **Coordinate with team** if sharing workflows
+5. **Check custom Python tools before moving to 2026.1 or later.** That release moved to Python 3.13, and tools built for Python 3.10 must be rebuilt ([Python 3.13 FAQ](https://knowledge.alteryx.com/index/s/article/Python-313-Upgrade-FAQ))
+6. **Check your Server version** before upgrading Designer if you publish workflows to Server
 
 ### Version Compatibility
 - Workflows created in newer versions may not open in older versions
@@ -207,10 +211,12 @@ Go to **Help** > **Check for Updates**
 
 ## Multiple Version Installation
 
-You can install multiple Alteryx versions side-by-side:
-1. Install each version to a different directory
-2. Useful for testing workflows across versions
-3. Be aware of which version opens .yxmd files by default
+For the standalone installers, Alteryx documents running two versions side by side as **one Admin install plus one Non-Admin install**. A second install of the same type replaces the first. See [Install Two Versions of Designer on the Same Machine](https://help.alteryx.com/current/en/license-and-activate/license-and-activate-with-license-keys/install/install-two-versions-of-designer-on-the-same-machine.html).
+
+- Useful for testing workflows across versions
+- Both versions share the computer's memory and processor
+- Be aware of which version opens .yxmd files by default
+- We could not confirm whether the same approach applies to installs through the Alteryx One app
 
 ---
 
@@ -223,6 +229,9 @@ You can install multiple Alteryx versions side-by-side:
 
 ### Complete Removal
 For complete removal including settings:
+
+**Warning:** These folders can hold saved connections, licensing data, and, on a computer running Server or the scheduler, schedules and stored workflows. Back up anything you need, and do not do this on a Server or shared computer without your administrator.
+
 1. Uninstall via Windows
 2. Delete: `C:\Users\[Username]\AppData\Roaming\Alteryx`
 3. Delete: `C:\ProgramData\Alteryx` (requires admin rights)
@@ -239,5 +248,5 @@ After successful installation:
 
 ## Additional Resources
 
-- [Alteryx System Requirements (Official)](https://help.alteryx.com/current/en/installation-and-licensing.html)
-- [Alteryx Community Installation Forum](https://community.alteryx.com/t5/Alteryx-Designer/bd-p/alteryx-designer)
+- [Alteryx System Requirements (Official)](https://help.alteryx.com/designer/current/en/system-requirements.html)
+- [Alteryx Community](https://community.alteryx.com/) - search for your installation issue

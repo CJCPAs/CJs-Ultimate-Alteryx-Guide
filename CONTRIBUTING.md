@@ -14,6 +14,7 @@ This guide aims to be helpful and accurate. Because this is a community-maintain
 2. **Test code and formulas** to ensure they work as described
 3. **Note version-specific behavior** if features differ between Alteryx versions
 4. **Acknowledge limitations** — no guide can cover every edge case
+5. **Remove sensitive data** — workflow files (`.yxmd`, `.yxmc`, `.yxwz`) are readable XML and can contain connection strings, server names, file paths, credentials, or typed-in data. Check them in a text editor before submitting, and use made-up sample data only
 
 ### What to Avoid
 
@@ -91,11 +92,11 @@ All contributions should:
 
 #### Code Blocks
 Use fenced code blocks with language hints:
-```markdown
+````markdown
 ```sql
 SELECT * FROM table
 ```
-```
+````
 
 #### Tables
 Use markdown tables for structured information:

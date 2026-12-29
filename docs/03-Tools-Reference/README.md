@@ -12,14 +12,14 @@ Reference documentation for commonly used Alteryx tools, organized by category.
 
 | Category | Description | Tools |
 |----------|-------------|-------|
-| [Input/Output](Input-Output/) | Read and write data | Input Data, Output Data, Browse |
-| [Preparation](Preparation/) | Clean and transform | Select, Filter, Formula, Sort |
-| [Join](Join/) | Combine datasets | Join, Union, Append, Find Replace |
-| [Parse](Parse/) | Text manipulation | Text To Columns, RegEx, XML Parse |
-| [Transform](Transform/) | Reshape data | Summarize, Transpose, Cross Tab |
-| [Reporting](Reporting/) | Create reports | Table, Chart, Report Text |
-| [Developer](Developer/) | Custom code | Python, R, Run Command |
-| [Spatial](Spatial/) | Geographic analysis | Spatial tools overview |
+| [Input/Output](Input-Output/) | Read and write data | Input Data, Output Data, Browse, Text Input, Directory |
+| [Preparation](Preparation/) | Clean and transform | Select, Filter, Formula, Sort, Unique, Multi-Row Formula |
+| [Join](Join/) | Combine datasets | Join, Union, Append Fields, Find Replace |
+| [Parse](Parse/) | Text manipulation | Text To Columns, RegEx, DateTime, XML Parse, JSON Parse |
+| [Transform](Transform/) | Reshape data | Summarize, Running Total, Transpose, Cross Tab |
+| [Reporting](Reporting/) | Create reports | Table, Interactive Chart, Layout, Render, Email |
+| [Developer](Developer/) | Control, testing, code, and web requests | Test, Block Until Done, Download, Python, R |
+| [Spatial](Spatial/) | Geographic analysis | Create Points, Find Nearest, Trade Area, Spatial Match |
 
 ## Finding the Right Tool
 
@@ -35,7 +35,12 @@ Reference documentation for commonly used Alteryx tools, organized by category.
 | Combine two files on key | [Join](Join/01-Join.md) |
 | Stack files together | [Union](Join/02-Union.md) |
 | Group and aggregate | [Summarize](Transform/01-Summarize.md) |
-| Split a column | [Text To Columns](Parse/01-Text-To-Columns.md) |
+| Split a column | [Text To Columns](Parse/README.md#text-to-columns) |
+| Remove duplicates | [Unique](Preparation/04-Other-Preparation-Tools.md#unique) |
+| Refer to the row above | [Multi-Row Formula](Preparation/04-Other-Preparation-Tools.md#multi-row-formula) |
+| Turn rows into columns, or columns into rows | [Cross Tab](Transform/02-Other-Transform-Tools.md#cross-tab), [Transpose](Transform/02-Other-Transform-Tools.md#transpose) |
+| Stop when a total does not agree | [Test](Developer/README.md#test) |
+| Read an API | [Download](Developer/README.md#download) |
 
 ---
 

@@ -12,9 +12,9 @@ Tools for reading and writing data.
 |------|---------|
 | [Input Data](01-Input-Data.md) | Read from files, databases, cloud |
 | [Output Data](02-Output-Data.md) | Write to files, databases, cloud |
-| [Browse](03-Browse.md) | View data during workflow |
-| [Text Input](04-Text-Input.md) | Manually enter data |
-| [Directory](05-Directory.md) | List files in folder |
+| [Browse](03-Other-Input-Output-Tools.md#browse) | View data during workflow |
+| [Text Input](03-Other-Input-Output-Tools.md#text-input) | Manually enter data |
+| [Directory](03-Other-Input-Output-Tools.md#directory) | List files in folder |
 
 ## Quick Reference
 

@@ -6,7 +6,7 @@
 
 Reference guide for commonly used Alteryx formula functions.
 
-*For the complete official function reference, see [Alteryx Help](https://help.alteryx.com/).*
+*For the complete official function reference, see [Functions: Quick Reference](https://help.alteryx.com/designer/current/en/functions/functions--quick-reference.html). Square brackets in the function patterns below mark optional arguments.*
 
 ---
 
@@ -31,6 +31,7 @@ IIF(condition, true_result, false_result)
 ```
 Switch(value, default, case1, result1, case2, result2, ...)
 ```
+The default is the **second** argument. Example: `Switch([Code], "Unknown", "A", "Apple", "B", "Banana")`
 
 ---
 
@@ -55,16 +56,18 @@ Switch(value, default, case1, result1, case2, result2, ...)
 | `-` | Subtraction | `[A] - [B]` |
 | `*` | Multiplication | `[A] * [B]` |
 | `/` | Division | `[A] / [B]` |
-| `Mod(n, d)` | Remainder | `Mod(10, 3)` → 1 |
+| `Mod(n, d)` | Remainder of whole numbers (decimals are cut off first) | `Mod(10, 3)` → 1 |
 | `Pow(base, exp)` | Power | `Pow(2, 3)` → 8 |
 
 ### Rounding
 | Function | Description | Example |
 |----------|-------------|---------|
 | `Abs(n)` | Absolute value | `Abs(-5)` → 5 |
-| `Ceil(n)` | Round up | `Ceil(4.2)` → 5 |
-| `Floor(n)` | Round down | `Floor(4.8)` → 4 |
-| `Round(n, d)` | Round to d decimals | `Round(3.456, 2)` → 3.46 |
+| `Ceil(n, [mult])` | Round up | `Ceil(4.2)` → 5 |
+| `Floor(n, [mult])` | Round down | `Floor(4.8)` → 4 |
+| `Round(n, mult)` | Round to the nearest multiple of `mult` | `Round(3.456, 0.01)` → 3.46 |
+
+**The second argument of `Round` is a multiple, not a number of decimals.** `Round(3.456, 2)` returns 4, and `Round(15, 10)` returns 20. Use 0.01 for cents and 1 for whole numbers.
 
 ### Advanced
 | Function | Description | Example |
@@ -74,7 +77,7 @@ Switch(value, default, case1, result1, case2, result2, ...)
 | `Log10(n)` | Log base 10 | `Log10(100)` → 2 |
 | `Exp(n)` | e^n | `Exp(1)` → 2.718 |
 | `Rand()` | Random 0-1 | `Rand()` → 0.534 |
-| `RandInt(n)` | Random int 0 to n-1 | `RandInt(10)` → 7 |
+| `RandInt(n)` | Random int 0 to n, inclusive | `RandInt(10)` → 7 |
 
 ### Statistical
 | Function | Description |
@@ -111,19 +114,23 @@ Switch(value, default, case1, result1, case2, result2, ...)
 ### Trimming
 | Function | Description | Example |
 |----------|-------------|---------|
-| `Trim(s)` | Trim both ends | `Trim("  hi  ")` → "hi" |
+| `Trim(s, [chars])` | Trim both ends | `Trim("  hi  ")` → "hi" |
 | `TrimLeft(s)` | Trim left | `TrimLeft("  hi")` → "hi" |
 | `TrimRight(s)` | Trim right | `TrimRight("hi  ")` → "hi" |
+
+The optional `chars` argument is a **set of characters** to strip from the ends, not a phrase.
 
 ### Search/Replace
 | Function | Description | Example |
 |----------|-------------|---------|
 | `FindString(s, find)` | Position of find (-1 if not found) | `FindString("Hello", "ll")` → 2 |
 | `Replace(s, old, new)` | Replace text | `Replace("Hello", "l", "x")` → "Hexxo" |
-| `ReplaceFirst(s, old, new)` | Replace first occurrence | |
-| `Contains(s, find)` | True if contains | `Contains("Hello", "ell")` → True |
-| `StartsWith(s, prefix)` | True if starts with | `StartsWith("Hello", "He")` → True |
-| `EndsWith(s, suffix)` | True if ends with | `EndsWith("Hello", "lo")` → True |
+| `ReplaceFirst(s, old, new)` | Replace first occurrence | `ReplaceFirst("abcdefb", "b", "_")` → "a_cdefb" |
+| `Contains(s, find, [CaseInsensitive=1])` | True if contains | `Contains("Hello", "ell")` → True |
+| `StartsWith(s, prefix, [CaseInsensitive=1])` | True if starts with | `StartsWith("Hello", "He")` → True |
+| `EndsWith(s, suffix, [CaseInsensitive=1])` | True if ends with | `EndsWith("Hello", "lo")` → True |
+
+`Contains`, `StartsWith`, and `EndsWith` **ignore case by default**. Pass 0 to make them case-sensitive: `Contains("123ABC", "abc", 0)` → False. `FindString` is case-sensitive.
 
 ### Padding
 | Function | Description | Example |
@@ -134,7 +141,7 @@ Switch(value, default, case1, result1, case2, result2, ...)
 ### Splitting
 | Function | Description |
 |----------|-------------|
-| `CountWords(s)` | Count words |
+| `CountWords(s)` | Count words separated by spaces |
 | `GetWord(s, n)` | Get nth word (0-based) |
 
 ---
@@ -154,9 +161,11 @@ Switch(value, default, case1, result1, case2, result2, ...)
 | `DateTimeMonth(dt)` | Month | 1-12 |
 | `DateTimeDay(dt)` | Day | 1-31 |
 | `DateTimeHour(dt)` | Hour | 0-23 |
-| `DateTimeMinute(dt)` | Minute | 0-59 |
-| `DateTimeSecond(dt)` | Second | 0-59 |
-| `DateTimeDayOfWeek(dt)` | Day of week | 1=Sun, 7=Sat |
+| `DateTimeMinutes(dt)` | Minute | 0-59 |
+| `DateTimeSeconds(dt)` | Second | 0-59 |
+| `DateTimeFormat(dt, "%A")` | Day of week | Monday-Sunday |
+
+`DateTimeMinutes` and `DateTimeSeconds` are plural. There is no documented `DateTimeDayOfWeek` function.
 
 ### Date Arithmetic
 ```
@@ -164,14 +173,18 @@ DateTimeAdd(dt, n, units)
 // units: "years", "months", "days", "hours", "minutes", "seconds"
 
 DateTimeDiff(dt1, dt2, units)
-// Returns number of units between dates
+// Returns dt1 minus dt2, in complete units only
 ```
+- Put the later date first to get a positive number
+- `DateTimeDiff("2016-02-14", "2016-01-15", "months")` returns 0, because a full month has not passed
+- `DateTimeAdd("2016-01-30", 1, "months")` returns February 29, 2016 (it stops at the month end)
 
 ### Parsing and Formatting
 ```
 DateTimeParse(string, format)
 DateTimeFormat(datetime, format)
 ```
+For `DateTimeParse`, the format describes the **input** text. For `DateTimeFormat`, it describes the **output** you want.
 
 ### Format Codes
 | Code | Meaning | Example |
@@ -196,10 +209,12 @@ DateTimeFormat(datetime, format)
 
 | Function | Description | Example |
 |----------|-------------|---------|
-| `ToNumber(s)` | String to number | `ToNumber("123")` → 123 |
+| `ToNumber(s, [bIgnoreErrors], [keepNulls], [decimalSeparator])` | String to number | `ToNumber("123")` → 123 |
 | `ToString(n)` | Number to string | `ToString(123)` → "123" |
 | `ToString(n, d)` | With decimals | `ToString(3.14, 2)` → "3.14" |
-| `ToDate(s)` | String to date | `ToDate("2024-01-15")` |
+| `ToDate(s)` | YYYY-MM-DD string to date | `ToDate("2024-01-15")` |
+
+**`ToNumber` returns 0 for text that is not a number, and for Null, unless `keepNulls` is 1.** `ToNumber("abc")` → 0; `ToNumber("abc", 1, 1)` → Null. It stops at the first character that is not part of a number, so `ToNumber("2022 June")` → 2022. See [Conversion Functions](https://help.alteryx.com/designer/current/en/functions/conversion-functions.html).
 
 ---
 
@@ -217,9 +232,11 @@ DateTimeFormat(datetime, format)
 
 | Function | Description |
 |----------|-------------|
-| `REGEX_Match(s, pattern)` | True if pattern matches |
-| `REGEX_Replace(s, pattern, replace)` | Replace matches |
-| `REGEX_CountMatches(s, pattern)` | Count matches |
+| `REGEX_Match(s, pattern, [icase=1])` | True if the **whole** string matches the pattern |
+| `REGEX_Replace(s, pattern, replace, [icase=1])` | Replace all matches; use `$1`, `$2` for captured groups |
+| `REGEX_CountMatches(s, pattern, [icase=1])` | Count matches |
+
+These ignore case by default; pass 0 as the last argument to match case. To find text anywhere in a field with `REGEX_Match`, use `.*` on both sides: `REGEX_Match([Notes], ".*urgent.*")`.
 
 ### Common Patterns
 | Pattern | Matches |
@@ -242,8 +259,9 @@ DateTimeFormat(datetime, format)
 
 ### Safe Division
 ```
-IIF([Denominator] = 0, 0, [Numerator] / [Denominator])
+IIF([Denominator] = 0, NULL(), [Numerator] / [Denominator])
 ```
+Return 0 instead only when 0 is a true answer.
 
 ### Full Name
 ```
@@ -256,6 +274,7 @@ DateTimeDiff(DateTimeToday(), [BirthDate], "years")
 ```
 
 ### Phone Formatting
+For a field that already holds exactly 10 digits (see [Data Cleaning](../05-Use-Cases/01-Data-Cleaning.md) to prepare it):
 ```
 "(" + Left([Phone], 3) + ") " +
 Substring([Phone], 3, 3) + "-" +

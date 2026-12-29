@@ -27,14 +27,14 @@ Bad:
 ```
 
 ### 2. Single Responsibility
-Each tool should do one thing. Resist putting multiple transformations in one Formula tool:
+Each tool should have one clear purpose. A Formula tool can hold several related expressions, but split unrelated logic into separate tools:
 
 ```
 Good:
-[Formula: CalcTotal]───[Formula: CalcTax]───[Formula: CalcGrand]
+[Formula: order totals (subtotal, tax, grand total)]───[Formula: customer segment]
 
 Avoid:
-[Formula: CalcTotal, CalcTax, CalcGrand] (harder to debug)
+[Formula: 40 unrelated expressions] (harder to debug)
 ```
 
 ### 3. Self-Documenting
@@ -51,7 +51,7 @@ Anyone should understand your workflow without explanation:
 Rename tools to describe what they do:
 
 ```
-Right-click tool → Rename
+Select the tool → Annotation tab → Name
 
 Before: "Formula (17)"
 After:  "Calculate Total Sales"
@@ -66,7 +66,7 @@ Add Comment tools to explain sections:
 ### Tool Containers
 Group related tools together:
 1. Select tools you want to group
-2. Right-click → **Add To Container**
+2. Right-click and choose the option to add them to a new container
 3. Name the container
 4. Collapse/expand as needed
 
@@ -81,7 +81,7 @@ Group related tools together:
 
 ### Layout and Alignment
 Keep your canvas organized:
-- Select tools and use **Right-click → Align**
+- Select tools and align them (Ctrl+Shift+Minus for horizontal, Ctrl+Shift+Plus for vertical)
 - Maintain consistent spacing
 - Avoid crossing connection lines
 
@@ -135,8 +135,10 @@ Instead of one massive workflow, consider:
 ### Create Reusable Macros
 When you find yourself copying tools repeatedly:
 1. Select the tools
-2. Right-click → **Export as Macro**
+2. Right-click → **Convert to Macro**, then name and save it
 3. Use the macro in multiple workflows
+
+Save and run the workflow first. Some tools and data types cannot be converted this way; see [Macros](https://help.alteryx.com/designer/current/en/apps-and-macros/macros.html).
 
 ### Standardize Common Operations
 Create macros for:
@@ -171,7 +173,7 @@ Bad:
 
 ### Avoid Unnecessary Sorting
 Sorting is expensive. Only sort when required:
-- Before grouping operations that need sorted data
+- Before order-dependent tools such as Multi-Row Formula, Running Total, or Sample
 - Before output if order matters
 - Remove redundant sorts
 
@@ -201,11 +203,12 @@ Consider what could go wrong:
 - Connection failures
 
 ### Use Conditional Routing
-The Filter and Test tools help route data:
+Use a **Filter** tool to route records:
 ```
-[Input]───[Test: Is Data Valid?]───T───[Process]
-                                  └───F───[Handle Error]
+[Input]───[Filter: Is record valid?]───T───[Process]
+                                    └───F───[Handle Error]
 ```
+Use a **Test** tool to raise an error when a condition is not met. The Test tool does not route records.
 
 ---
 
@@ -213,12 +216,12 @@ The Filter and Test tools help route data:
 
 ### Workflow-Level Documentation
 Add metadata to your workflow:
-1. Click **Workflow** menu → **Workflow Options**
-2. Fill in:
+1. Click an empty area of the canvas
+2. In the Configuration window, open the **Meta Info** tab
+3. Fill in:
    - **Name**: Clear, descriptive name
    - **Author**: Your name
-   - **Description**: What the workflow does
-   - **Version**: Track changes
+   - **Description**: What the workflow does, and the version
 
 ### In-Workflow Comments
 Add Comment tools to explain:
@@ -239,7 +242,7 @@ For complex workflows, maintain:
 ## Version Control
 
 ### Naming Conventions
-Include version info in filenames:
+If you do not use Git or Alteryx Server version history, include version info in filenames:
 ```
 SalesReport_v1.0.yxmd
 SalesReport_v1.1.yxmd
@@ -255,7 +258,7 @@ v2.0 - New data source, revised output format
 ```
 
 ### Backup Strategy
-- Use version control (Git)
+- Use version control (Git). Check first that no passwords or confidential data are stored in the workflow file
 - Keep backups of working versions
 - Archive old versions before major changes
 

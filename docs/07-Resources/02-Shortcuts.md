@@ -4,7 +4,7 @@
 
 ---
 
-Master these shortcuts to speed up your workflow building.
+These shortcuts speed up workflow building. They were checked in December 2026 against search summaries of the official lists, and they can change between versions. For the full list, see [Shortcuts in Alteryx Designer](https://help.alteryx.com/current/en/designer/get-started/shortcuts-in-alteryx-designer.html) and [Keyboard Navigation in Designer](https://help.alteryx.com/designer/current/en/get-started/shortcuts-in-alteryx-designer/keyboard-navigation-in-designer.html).
 
 ---
 
@@ -15,8 +15,10 @@ Master these shortcuts to speed up your workflow building.
 | `Ctrl + N` | New workflow |
 | `Ctrl + O` | Open workflow |
 | `Ctrl + S` | Save workflow |
-| `Ctrl + Shift + S` | Save As |
-| `Ctrl + W` | Close workflow |
+| `Ctrl + Shift + S` | Save all open workflows |
+| `Ctrl + F4` | Close workflow |
+| `Ctrl + Alt + E` | Export workflow |
+| `Alt + F4` | Close Designer |
 
 ---
 
@@ -24,9 +26,7 @@ Master these shortcuts to speed up your workflow building.
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl + R` | Run workflow |
-| `Escape` | Stop running workflow |
-| `Ctrl + Shift + R` | Run with data profile |
+| `Ctrl + R` | Run workflow, or stop it if it is running |
 
 ---
 
@@ -50,11 +50,9 @@ Master these shortcuts to speed up your workflow building.
 | Shortcut | Action |
 |----------|--------|
 | `Ctrl + 0` | Fit workflow to window |
-| `Ctrl + 1` | Actual size (100% zoom) |
+| `Ctrl + Plus` / `Ctrl + Minus` | Zoom in / zoom out |
 | `Ctrl + Mouse Wheel` | Zoom in/out |
 | `Space + Drag` | Pan canvas |
-| `Middle Mouse + Drag` | Pan canvas |
-| `Arrow Keys` | Move selected tools |
 
 ---
 
@@ -65,7 +63,6 @@ Master these shortcuts to speed up your workflow building.
 | `Click` | Select single tool |
 | `Ctrl + Click` | Add/remove from selection |
 | `Click + Drag` | Selection box |
-| `Shift + Click` | Select connection path |
 
 ---
 
@@ -73,10 +70,11 @@ Master these shortcuts to speed up your workflow building.
 
 | Shortcut | Action |
 |----------|--------|
-| `F2` | Rename selected tool |
-| `Ctrl + Drag` | Copy tool with connection |
+| `F2` | Open the annotation editor for the selected tool |
+| `Ctrl + Shift + B` | Add a Browse tool after the selected tool |
+| `Ctrl + Shift + Minus` | Align selected tools horizontally |
+| `Ctrl + Shift + Plus` | Align selected tools vertically |
 | `Right Click` | Context menu |
-| `Double Click` | Open macro (on macro tools) |
 
 ---
 
@@ -84,10 +82,16 @@ Master these shortcuts to speed up your workflow building.
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl + Alt + T` | Toggle Tool Palette |
-| `Ctrl + Alt + O` | Toggle Overview |
-| `Ctrl + Alt + C` | Toggle Configuration |
-| `Ctrl + Alt + R` | Toggle Results |
+| `Ctrl + Alt + T` | Show or hide Tool Palette |
+| `Ctrl + Alt + V` | Show or hide Overview |
+| `Ctrl + Alt + C` | Show or hide Configuration |
+| `Ctrl + Alt + R` | Show or hide Results |
+| `Ctrl + Alt + D` | Show or hide Interface Designer |
+| `Ctrl + Alt + U` | Open User Settings |
+| `Ctrl + Shift + F` | Go to Global Search |
+| `Ctrl + Shift + G` | Go to Results |
+| `Ctrl + Shift + C` | Go to Configuration |
+| `Ctrl + Shift + W` | Go to the canvas |
 
 ---
 
@@ -97,7 +101,6 @@ Master these shortcuts to speed up your workflow building.
 |----------|--------|
 | `Click Column Header` | Sort by column |
 | `Right Click Column` | Column options |
-| `Ctrl + Click` | Multi-select rows |
 
 ---
 
@@ -105,9 +108,8 @@ Master these shortcuts to speed up your workflow building.
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl + Shift + O` | Open workflow folder |
 | `F1` | Open help documentation |
-| `F5` | Run to selected tool |
+| `F5` | Refresh the tool configuration |
 
 ---
 
@@ -128,15 +130,13 @@ Add frequently used tools to favorites:
 3. Press Enter to add first match
 
 ### Duplicate Tools Quickly
-`Ctrl + Drag` creates a copy connected to the same source.
+Select tools, then `Ctrl + C` and `Ctrl + V`.
 
-### Align Tools
-1. Select multiple tools
-2. Right-click → Align
-3. Choose alignment option
+### Run Part of a Workflow
+Right-click a tool and choose **Run Until Selected Tool** (AMP Engine only).
 
 ### Quick Browse
-Right-click any connection → Add Browse Tool
+Select a tool and press `Ctrl + Shift + B`.
 
 ---
 

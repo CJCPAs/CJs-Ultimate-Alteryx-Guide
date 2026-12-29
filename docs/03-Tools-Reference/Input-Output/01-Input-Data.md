@@ -9,7 +9,6 @@
 The Input Data tool reads data from files, databases, and other sources. It's typically the starting point of any workflow.
 
 **Category:** In/Out
-**Icon:** Blue arrow pointing right
 
 ---
 
@@ -39,11 +38,14 @@ The Input Data tool reads data from files, databases, and other sources. It's ty
 - And more via ODBC
 
 ### Cloud
+Many cloud services use their own connector tools instead of Input Data, and some must be installed separately:
 - Amazon S3
-- Azure Blob Storage
+- Azure storage
 - Google Cloud Storage
 - SharePoint
 - Salesforce
+
+For the current list, see [Data Sources](https://help.alteryx.com/designer/current/en/data-sources.html).
 
 ---
 
@@ -68,9 +70,9 @@ The Input Data tool reads data from files, databases, and other sources. It's ty
 | **Delimiter** | Character separating columns (comma, tab, etc.) |
 | **First Row Contains Field Names** | Header row present |
 | **Start Data Import on Line** | Skip initial rows |
-| **Field Length** | Auto or set maximum |
+| **Field Length** | Maximum characters per field. **Longer text is cut off**, so raise it for long notes or descriptions |
 | **Quote Character** | Usually double quote (") |
-| **File Format** | Encoding (UTF-8, ANSI, etc.) |
+| **Code Page** | Encoding (UTF-8, etc.) |
 
 #### For Excel Files
 
@@ -78,7 +80,7 @@ The Input Data tool reads data from files, databases, and other sources. It's ty
 |--------|-------------|
 | **Sheet** | Select specific sheet |
 | **Named Range** | Use Excel named range |
-| **First Row Contains Data** | Header handling |
+| **First Row Contains Data** | Turn on only when the sheet has **no** header row |
 | **Import Only Range** | Specify cell range |
 
 ---
@@ -103,7 +105,7 @@ First Row Contains Field Names: Yes
 ```
 File: report.xlsx
 Sheet: Sheet1
-First Row Contains Data: Yes
+First Row Contains Data: No (the first row holds the headers)
 ```
 
 ### Reading Specific Excel Range
@@ -128,7 +130,7 @@ SQL: Write custom query
 Limit rows for testing:
 - Set **Record Limit** value
 - Useful for large files during development
-- Remove limit for production
+- **Remove the limit before production.** A forgotten limit gives incomplete totals with no error
 
 ### Skip Rows
 Start reading after certain rows:
@@ -137,16 +139,18 @@ Start Data Import on Line: 3
 (Skips first 2 rows)
 ```
 
-### Field Type Options
-Configure how types are detected:
-- **Auto-detect** - Let Alteryx guess
-- **Set manually** - Specify exact types
+### Field Types
+Types depend on the source:
+- **CSV and text files** - Every column comes in as text. Set types with a Select tool
+- **Excel** - Types are inferred from the cells, so a column with mixed content may come in as text
+- **Databases and YXDB** - Types come from the source
 
 ### Multiple Files
 Read multiple files with same structure:
 - Use wildcard: `folder\*.csv`
-- All matching files combined
-- Add `FileName` field option
+- Files with the same fields and types are combined
+- **Files with a different structure are skipped with a warning, not an error.** Check the Results window and compare the number of files read with the number expected
+- Use the option to output the file name as a field so you can trace each row
 
 ---
 
@@ -188,7 +192,7 @@ Always run Input Data alone first to verify data looks correct.
 Use Record Limit to work with subset while building workflow.
 
 ### 3. Right-Size Field Lengths
-Auto-detect may create oversized strings. Use Select or Auto Field after.
+Text columns may be larger than needed. Use Select or Auto Field after.
 
 ### 4. Handle Encoding
 For international characters, use UTF-8 or appropriate encoding.
@@ -201,6 +205,7 @@ Consider relative paths for portable workflows:
 ```
 .\data\input.csv
 ```
+Relative paths start from the folder where the workflow is saved.
 
 ---
 
@@ -259,7 +264,7 @@ WHERE o.OrderDate >= '2024-01-01'
 
 ### Example 4: Multiple Files
 ```
-Input: data\sales_*.csv (wildcard)
+Input: data\sales_*.csv (wildcard; all files share the same structure)
 Additional field: FileName
 Output: All matching files combined with source filename
 ```
@@ -269,9 +274,9 @@ Output: All matching files combined with source filename
 ## Related Tools
 
 - [Output Data](02-Output-Data.md) - Write data
-- [Browse](03-Browse.md) - View data
-- [Text Input](04-Text-Input.md) - Manual data entry
-- [Directory](05-Directory.md) - List files
+- [Browse](03-Other-Input-Output-Tools.md#browse) - View data
+- [Text Input](03-Other-Input-Output-Tools.md#text-input) - Manual data entry
+- [Directory](03-Other-Input-Output-Tools.md#directory) - List files
 
 ---
 

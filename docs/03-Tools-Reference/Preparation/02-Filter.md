@@ -6,10 +6,9 @@
 
 ## Overview
 
-The Filter tool splits data into two streams based on a condition. Rows matching the condition go to the True (T) output; non-matching rows go to the False (F) output.
+The Filter tool splits data into two streams based on a condition. Rows matching the condition go to the True (T) output; all other rows go to the False (F) output, including rows where the condition cannot be decided because a value is Null.
 
 **Category:** Preparation
-**Icon:** Blue funnel
 
 ---
 
@@ -123,7 +122,7 @@ Either condition can be true.
 ```
 Use parentheses to group conditions.
 
-### Using IN equivalent
+### Using IN
 ```
 [Category] IN ("Electronics", "Appliances", "Furniture")
 ```
@@ -140,8 +139,9 @@ NOT IsNull([Email]) AND [Email] != ""
 
 ### Pattern Matching
 ```
-REGEX_Match([SKU], "^[A-Z]{3}-\d{4}$")
+REGEX_Match([SKU], "^[A-Z]{3}-\d{4}$", 0)
 ```
+The final 0 makes the match case-sensitive. Without it, `abc-1234` would also match.
 
 ---
 
@@ -167,9 +167,12 @@ REGEX_Match([SKU], "^[A-Z]{3}-\d{4}$")
 
 ### Date-Based Filtering
 ```
-[Filter: OrderDate >= DateTimeToday() - 30]─T──[Recent Orders]
-                                           └F──[Historical]
+[Filter: last 30 days]─T──[Recent Orders]
+                      └F──[Historical]
+
+Expression: [OrderDate] >= ToDate(DateTimeAdd(DateTimeToday(), -30, "days"))
 ```
+You cannot subtract a number from a date directly. Use `DateTimeAdd`.
 
 ---
 
@@ -238,9 +241,6 @@ If reading from database, filter in SQL instead:
 SELECT * FROM Orders WHERE Status = 'Active'
 ```
 
-### Simpler Conditions First
-For OR conditions, put likely-true conditions first.
-
 ### Avoid Complex Regex in Filters
 If possible, create a flag field first, then filter on the flag.
 
@@ -250,7 +250,7 @@ If possible, create a flag field first, then filter on the flag.
 
 ### "All records filtered out"
 - Check condition logic
-- Verify data values (case sensitivity)
+- Verify data values (extra spaces, spelling)
 - Look for NULL issues
 - Test with simpler condition
 
@@ -260,20 +260,26 @@ If possible, create a flag field first, then filter on the flag.
 - Verify the field contains expected values
 
 ### Case Sensitivity
-String comparisons are case-sensitive:
-```
-"Active" != "active" != "ACTIVE"
+Text comparisons with `=` in an expression **ignore** case, so `"Active"`, `"active"`, and `"ACTIVE"` are all equal ([Operators, 2023.1 documentation](https://help.alteryx.com/20231/designer/operators)). `Contains`, `StartsWith`, `EndsWith`, and the regex functions also ignore case by default.
 
-Fix:
+This comes from older documentation, so test it on your version. If you want a filter that ignores case whatever the version does, set the case yourself:
+```
 Uppercase([Status]) = "ACTIVE"
 ```
+
+To match case exactly:
+```
+REGEX_Match([Status], "ACTIVE", 0)
+```
+
+The Join tool is different: it is case-sensitive. The Basic Filter's "Does not contain" may also be case-sensitive, so test it on your version.
 
 ### Date Comparisons
 Ensure dates are Date type, not String:
 ```
 [DateField] >= "2024-01-01"
 // Works if DateField is Date type
-// May fail if DateField is String
+// If DateField is text, this compares text, and is only right for YYYY-MM-DD values
 ```
 
 ---
@@ -282,20 +288,17 @@ Ensure dates are Date type, not String:
 
 | Filter | Test |
 |--------|------|
-| Single condition | Multiple validations |
-| Binary output | Aggregate error reporting |
-| Simple use | Complex validation |
-| Use for data routing | Use for data quality |
+| Splits records into True and False outputs | Raises an error when a condition is not met |
+| Records continue down one path or the other | Does not route or remove records |
+| Use for data routing | Use for data quality checks |
 
 Choose Filter for:
-- Simple inclusion/exclusion
-- Routing data flows
-- Performance-critical filtering
+- Inclusion or exclusion
+- Routing data flows, including setting bad records aside
 
 Choose Test for:
-- Multiple validation rules
-- Error messaging
-- Data quality checks
+- Alerting someone that data broke a rule
+- Checking several rules in one tool
 
 ---
 
@@ -317,11 +320,12 @@ F Output: Inactive customers
 Mode: Custom
 Expression:
 [TransactionDate] >= "2024-01-01"
-AND [TransactionDate] <= "2024-12-31"
+AND [TransactionDate] < "2025-01-01"
 
 T Output: 2024 transactions
-F Output: Other years
+F Output: Other years, and records with no date
 ```
+Using `< "2025-01-01"` keeps all of December 31, even when the field includes a time.
 
 ### Example 3: Exclude Problem Records
 ```
@@ -339,9 +343,9 @@ F Output: Problem records for review
 
 ## Related Tools
 
-- [Test](../Developer/Test.md) - Multiple condition validation
+- [Test](../Developer/README.md#test) - Raise an error when data breaks a rule
 - [Formula](03-Formula.md) - Create filter flags
-- [Unique](06-Unique.md) - Remove duplicates
+- [Unique](04-Other-Preparation-Tools.md#unique) - Remove duplicates
 
 ---
 

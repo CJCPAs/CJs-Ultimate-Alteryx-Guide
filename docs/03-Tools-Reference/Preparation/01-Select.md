@@ -9,7 +9,6 @@
 The Select tool manages your fields (columns). Use it to keep, remove, rename, reorder, and change the data types of fields.
 
 **Category:** Preparation
-**Icon:** Blue checkmark
 
 ---
 
@@ -77,7 +76,7 @@ Or use the sort buttons:
 Click the Type dropdown:
 ```
 String → Int32      (for numeric IDs)
-String → DateTime   (for date fields)
+String → Date       (for dates already in YYYY-MM-DD format)
 Double → FixedDecimal   (for currency)
 ```
 
@@ -92,18 +91,14 @@ Use the checkbox in the header row:
 - Then adjust individual fields
 
 ### Unknown Fields
-Handle new fields in input data:
-- **Show Unknown Fields** option at top
-- Choose to include or exclude new fields
-- Useful for changing input sources
+The last row of the field list is ***Unknown**. It controls columns that were not there when you configured the tool:
 
-### Dynamic/Unknown Field Handling Options
-| Option | Behavior |
-|--------|----------|
-| **Passthrough** | Allow all unknown fields |
-| **Error** | Fail if unknown fields appear |
-| **Warn** | Warn but continue |
-| **Ignore** | Silently exclude unknown |
+| Setting | Behavior |
+|---------|----------|
+| **Checked** (default) | New columns pass through |
+| **Unchecked** | New columns are dropped without an error |
+
+Leave it checked if you want to notice new source columns. Uncheck it when an output must have a fixed layout. See [Select Tool](https://help.alteryx.com/current/en/designer/tools/preparation/select-tool.html).
 
 ### Setting Field Descriptions
 Add descriptions for documentation:
@@ -118,25 +113,24 @@ Description: "Primary key from CRM system"
 
 ### String to Number
 When changing String to numeric type:
-- Non-numeric values become NULL
+- Non-numeric values raise conversion errors and are lost (they come through as 0 or Null), so check the Results window
+- Leading zeros in codes such as ZIP codes or account numbers are removed
 - Leading/trailing spaces may cause issues
 - Consider cleaning first
 
 ### String Size
 For String fields, set appropriate size:
 ```
-String(50)   - First/Last names
-String(100)  - Full names, emails
-String(255)  - Addresses
-String(1000) - Descriptions
-V_String     - Unknown length
+String(2)    - State codes
+String(5)    - ZIP codes
+V_String     - Names, emails, addresses, descriptions, and other text of varying length
+V_WString    - The same, when text may include characters outside Latin-1
 ```
 
 ### Date Formats
 Changing String to Date:
-- Alteryx tries to auto-detect format
-- May fail on ambiguous dates (01/02/03)
-- Use DateTime Parse for complex formats
+- Works for text in YYYY-MM-DD format
+- For any other format, use the DateTime tool or `DateTimeParse` in a Formula tool
 
 ---
 
@@ -159,7 +153,7 @@ Rename cryptic fields:
 ### 3. Standardize Types
 Set consistent types:
 - All IDs as Int32 or String (not mixed)
-- All dates as DateTime
+- All dates as Date, or DateTime when you need the time
 - All currency as FixedDecimal
 
 ### 4. Right-Size Strings
@@ -209,8 +203,8 @@ Before Output Data:
 ### Field Name Conflicts
 After Join, you might have:
 ```
-CustomerID (from A)
-CustomerID_1 (from B)
+CustomerID (from the Left input)
+Right_CustomerID (from the Right input)
 ```
 Use Select to rename and remove duplicates.
 
@@ -224,7 +218,7 @@ When changing types:
 If expected field doesn't appear:
 - Check input source
 - Verify upstream processing
-- Use "Show Unknown Fields"
+- Check that ***Unknown** is checked in earlier Select tools
 
 ---
 
@@ -246,10 +240,10 @@ After:  CustomerID, CustomerName, Email, Phone
 
 ### Example 3: Type Cleanup
 ```
-CustomerID: String → Int32
-OrderDate: String → DateTime
+CustomerID: String → Int32 (only if IDs never start with zero)
+OrderDate: String → Date (text already in YYYY-MM-DD format)
 Amount: Double → FixedDecimal(19.2)
-IsActive: String → Bool
+IsActive: "Y"/"N" text → use a Formula ([IsActive] = "Y"), not Select
 ```
 
 ---
@@ -257,8 +251,8 @@ IsActive: String → Bool
 ## Related Tools
 
 - [Formula](03-Formula.md) - Create new fields
-- [Auto Field](08-Auto-Field.md) - Automatic type optimization
-- [Data Cleansing](07-Data-Cleansing.md) - Clean text values
+- [Auto Field](04-Other-Preparation-Tools.md#auto-field) - Automatic type optimization
+- [Data Cleansing](04-Other-Preparation-Tools.md#data-cleansing) - Clean text values
 
 ---
 

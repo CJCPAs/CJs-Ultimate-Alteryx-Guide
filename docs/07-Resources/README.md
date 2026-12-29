@@ -23,12 +23,13 @@ Additional reference materials and learning resources.
 ### Official Resources
 - [Alteryx Community](https://community.alteryx.com/)
 - [Alteryx Help](https://help.alteryx.com/)
-- [Alteryx Academy](https://community.alteryx.com/t5/Alteryx-Academy/ct-p/alteryx-academy)
+- [Alteryx Academy](https://academy.alteryx.com/)
 
 ### Practice
-- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenge/bd-p/weeklychallenge)
-- [Sample Workflows](../../examples/workflows/)
+- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenges/Weekly-Challenge-Index-amp-Welcome-Page-1/td-p/48275)
+- [Sample Workflows](../../examples/workflows/) (planned; no files yet)
 - [Sample Data](../../examples/sample-data/)
+- [Exercises with Answers](../../examples/sample-data/EXERCISES.md)
 
 ---
 

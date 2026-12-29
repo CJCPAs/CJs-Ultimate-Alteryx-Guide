@@ -9,7 +9,6 @@
 The Formula tool creates new fields and modifies existing fields using expressions. It's one of the most used tools in Alteryx.
 
 **Category:** Preparation
-**Icon:** Blue "Fx" symbol
 
 ---
 
@@ -64,15 +63,16 @@ Choose appropriate type for your calculation:
 | Whole numbers | Int32, Int64 |
 | Decimals | Double, Fixed Decimal |
 | Currency | Fixed Decimal(19.4) |
-| Text | String(n), V_String |
-| Dates | DateTime |
+| Text | V_String, V_WString |
+| Dates | Date, DateTime |
 | True/False | Bool |
 
 ### Type Size
 For strings, set appropriate length:
-- String(50) - Short text
-- String(255) - Medium text
-- V_String - Variable/unknown length
+- String(2) - Fixed-length codes such as states
+- V_String - Names and other text of varying length
+
+If the size is too small, the result is cut off.
 
 ---
 
@@ -87,7 +87,7 @@ For strings, set appropriate length:
 [A] / [B]           // Division
 
 // Rounding
-Round([Amount], 2)  // 2 decimal places
+Round([Amount], 0.01)  // 2 decimal places. The second argument is a multiple
 Ceil([Value])       // Round up
 Floor([Value])      // Round down
 
@@ -97,6 +97,8 @@ Mod([A], [B])       // Remainder
 Pow([Base], 2)      // Power
 Sqrt([Number])      // Square root
 ```
+
+**Watch out:** `Round([Amount], 2)` rounds to the nearest multiple of 2, so 3.456 becomes 4. Use 0.01 for cents.
 
 ### Strings
 ```
@@ -138,7 +140,7 @@ DateTimeDay([Date])
 
 // Calculate
 DateTimeAdd([Date], 30, "days")
-DateTimeDiff([End], [Start], "days")
+DateTimeDiff([End], [Start], "days")  // End minus start
 
 // Format
 DateTimeFormat([Date], "%Y-%m-%d")
@@ -193,11 +195,13 @@ REGEX_Replace([Phone], "[^0-9]", "")
 // Extract matches
 REGEX_Replace([Text], ".*(\d{5}).*", "$1")
 ```
+If the pattern is not found, `REGEX_Replace` returns the original text unchanged. Check with `REGEX_Match` first if you need a Null instead.
 
 ### Type Conversion
 ```
 // To number
-ToNumber([String])
+ToNumber([String])         // Non-numeric text becomes 0
+ToNumber([String], 0, 1)   // Non-numeric text becomes Null
 
 // To string
 ToString([Number])
@@ -249,18 +253,18 @@ Bad:  [Calc1]
 ### 3. Handle Edge Cases
 ```
 // Avoid division by zero
-IIF([Denom] = 0, 0, [Num] / [Denom])
+IIF([Denom] = 0, NULL(), [Num] / [Denom])
 
 // Handle nulls
-IIF(IsNull([Field]), DefaultValue, [Field])
+IIF(IsNull([Field]), "Unknown", [Field])
 ```
 
 ### 4. Document Complex Logic
 Add annotations explaining business rules.
 
 ### 5. Use Appropriate Types
-- Double for calculations
-- Fixed Decimal for money
+- Double for scientific or statistical calculations
+- Fixed Decimal for money, rounded where your policy requires
 - String for IDs that might have leading zeros
 
 ---
@@ -310,7 +314,7 @@ ENDIF
 ## Troubleshooting
 
 ### "Unknown field" Error
-- Check spelling (case-sensitive)
+- Check spelling against the Results window
 - Verify field exists at this point
 - Check for spaces in name
 
@@ -340,12 +344,12 @@ ENDIF
 ## Performance Tips
 
 ### Keep It Simple
-Complex expressions are slower:
+Deeply nested expressions are hard to read and test:
 ```
-// Slower
+// Hard to follow
 IIF(Condition1, IIF(Condition2, IIF(Condition3, A, B), C), D)
 
-// Faster - use separate formulas or Filter
+// Easier - use IF/ELSEIF, Switch, or a lookup table with a join
 ```
 
 ### Pre-Calculate Constants
@@ -362,8 +366,8 @@ If same value needed in multiple formulas, calculate once.
 
 ## Related Tools
 
-- [Multi-Field Formula](09-Multi-Field-Formula.md) - Same formula on multiple fields
-- [Multi-Row Formula](10-Multi-Row-Formula.md) - Reference other rows
+- [Multi-Field Formula](04-Other-Preparation-Tools.md#multi-field-formula) - Same formula on multiple fields
+- [Multi-Row Formula](04-Other-Preparation-Tools.md#multi-row-formula) - Reference other rows
 - [Select](01-Select.md) - Change types without formulas
 - [Filter](02-Filter.md) - Use conditions to route data
 
@@ -396,4 +400,4 @@ If same value needed in multiple formulas, calculate once.
 
 ---
 
-[← Filter](02-Filter.md) | [Next: Sort →](04-Sort.md)
+[← Filter](02-Filter.md) | [Next: Sort →](04-Other-Preparation-Tools.md#sort)

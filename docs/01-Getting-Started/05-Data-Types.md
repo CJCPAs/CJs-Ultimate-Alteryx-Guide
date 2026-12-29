@@ -34,10 +34,12 @@ Using correct data types prevents errors and improves performance.
 
 | Type | Description | Max Length | Use Case |
 |------|-------------|------------|----------|
-| **String** | Variable length text | 2 GB | Names, descriptions |
-| **WString** | Unicode variable length | 2 GB | International characters |
-| **V_String** | Unlimited length | No limit | Large text blocks |
-| **V_WString** | Unlimited Unicode | No limit | Large international text |
+| **String** | Fixed-length text (Latin-1 characters) | 8,192 characters | Short codes of a consistent length |
+| **WString** | Fixed-length text (Unicode) | 8,192 characters | Short international text |
+| **V_String** | Variable-length text (Latin-1 characters) | Very large | Names, descriptions, long text |
+| **V_WString** | Variable-length text (Unicode) | Very large | Names and long text in any language |
+
+Latin-1 covers most Western European letters. Text outside it (for example, Greek, Arabic, or Chinese) needs a WString or V_WString. Source: [Alteryx Data Types](https://help.alteryx.com/current/en/designer/file-types-support/data-types.html).
 
 ### Date/Time Types
 
@@ -59,18 +61,20 @@ Using correct data types prevents errors and improves performance.
 
 ## Type Notation in Alteryx
 
-When you see types in Alteryx, they include size:
+Some types also have a size:
 
 ```
-String(50)    → String with max 50 characters
-Double(8.2)   → Double, 8 bytes, 2 decimal display
-Int32         → 32-bit integer
-V_WString     → Variable-length wide string
+String, size 50           → String with max 50 characters
+FixedDecimal, size 19.2   → 19 characters in total, 2 decimal places
+Int32, Double             → No size to set
+V_WString                 → Variable-length wide string
 ```
 
-The notation `Double(8.2)` means:
-- 8 = number of bytes for storage
-- 2 = decimal places to display (doesn't affect precision)
+The size `19.2` on a FixedDecimal means:
+- 19 = total precision. Alteryx counts the decimal point and any minus sign in this number
+- 2 = decimal places
+
+Only FixedDecimal uses this `precision.scale` setting. The default is 19.6, and the maximum precision is 50. This guide writes sizes in parentheses, such as String(50), as shorthand.
 
 ---
 
@@ -92,9 +96,9 @@ Scientific precision        → Double
 
 ### For Text
 ```
-Short text (< 1000 chars)   → String with appropriate size
-International text          → WString
-Large/unknown text          → V_String or V_WString
+Fixed-length codes          → String with appropriate size
+Text of varying length      → V_String
+International text          → V_WString
 ```
 
 ### For Dates
@@ -125,15 +129,17 @@ Fix: Change to String(50)
 **Cause:** Numbers stored as String
 **Fix:** Convert to numeric type
 
+**Exception:** Keep identifiers such as ZIP codes, account numbers, and invoice numbers as text if they can start with zero. Converting them to a number removes the leading zeros, and converting back does not restore them.
+
 ### Issue 3: Decimal Precision Loss
-**Problem:** 10.50 becomes 10.5 or calculations slightly off
-**Cause:** Float used instead of Fixed Decimal
+**Problem:** Totals are off by tiny amounts, or two values that look equal do not match
+**Cause:** Float or Double used instead of Fixed Decimal
 **Fix:** Use Fixed Decimal for financial data
 
 ### Issue 4: Date Not Recognized
 **Problem:** Dates treated as text, can't sort or calculate
 **Cause:** Dates in unexpected format
-**Fix:** Use DateTime Parse tool or DateTimeParse function
+**Fix:** Use the DateTime tool or the DateTimeParse function
 
 ---
 
@@ -143,7 +149,7 @@ Fix: Change to String(50)
 1. Add a Select tool
 2. Click the dropdown in the Type column
 3. Choose the new type
-4. Alteryx automatically converts
+4. Run the workflow, then check the Results window for conversion errors
 
 ### Using the Formula Tool
 ```
@@ -161,10 +167,10 @@ DateTimeFormat([DateField], "%m/%d/%Y")
 ```
 
 ### Using Auto Field Tool
-Automatically optimizes all field types:
+Reads the data and sets each field to a small type and size that fits it:
 1. Add Auto Field tool after your input
 2. It analyzes data and sets optimal types
-3. Great for reducing memory usage
+3. Useful for reducing memory usage. It reads every record, so it adds processing time, and types can change when the data changes. Set types with Select when a later step needs a fixed type
 
 ---
 
@@ -174,9 +180,12 @@ Automatically optimizes all field types:
 ```
 ToNumber("123")          → 123
 ToNumber("123.45")       → 123.45
-ToNumber("abc")          → Null (warning)
+ToNumber("abc")          → 0, with a conversion message
+ToNumber("abc", 1, 1)    → Null, message suppressed
 ToNumber("123abc")       → 123 (partial)
 ```
+
+**Watch out:** By default, text that is not a number (and Null) becomes **0**, not Null. That can silently understate a total or an average. The arguments are `ToNumber(x, [bIgnoreErrors], [keepNulls], [decimalSeparator])`; set `keepNulls` to 1 to get Null instead. See [Conversion Functions](https://help.alteryx.com/designer/current/en/functions/conversion-functions.html).
 
 ### To String
 ```
@@ -210,14 +219,14 @@ DateTimeParse("Jan 15, 2024", "%b %d, %Y")   → 2024-01-15
 ## Data Type Best Practices
 
 ### 1. Right-Size Strings
-Don't use String(1000) when String(50) will do:
+Don't use a fixed-length String(1000) when String(50) will do:
 - Wastes memory
 - Slows processing
 - Use Auto Field to optimize
 
 ### 2. Use Appropriate Numeric Types
 ```
-Good: Int32 for CustomerID
+Good: Int32 for CustomerID (or text, if IDs can start with zero)
 Bad:  Double for CustomerID (wastes space, risks precision)
 
 Good: Fixed Decimal for Price
@@ -225,14 +234,17 @@ Bad:  Float for Price (precision issues)
 ```
 
 ### 3. Standardize Dates Early
-Convert all dates to DateTime type at input:
+Convert text dates to the Date type (or DateTime if you need the time) at input:
 - Enables date functions
 - Ensures proper sorting
 - Prevents comparison issues
 
 ### 4. Handle Nulls Intentionally
 ```
-// Check for null before conversion
+// Keep missing values missing
+ToNumber([Field], 0, 1)
+
+// Turn missing values into 0 only if 0 is the right answer
 IF IsNull([Field]) THEN 0 ELSE ToNumber([Field]) ENDIF
 ```
 
@@ -249,24 +261,18 @@ Add comments when type choices aren't obvious:
 ### In Results Window
 1. Run your workflow
 2. Click a tool
-3. Look at the column headers
-4. Hover over columns to see full type info
+3. Switch from the data view to **Metadata** to see each field's name, type, and size
 
 ### In Select Tool
 1. Add a Select tool
 2. See all fields listed with their types
 3. Types shown in the dropdown
 
-### In Field Info Window
-1. Click a tool
-2. Go to **View** > **Field Info**
-3. See complete type information
-
 ---
 
 ## Memory Usage by Type
 
-Understanding memory helps optimize large workflows:
+Approximate figures, to help you compare types:
 
 | Type | Bytes per Value |
 |------|-----------------|
@@ -280,6 +286,7 @@ Understanding memory helps optimize large workflows:
 | Date | 10 |
 | DateTime | 19 |
 | String(n) | n bytes |
+| WString(n) | 2 × n bytes |
 
 **Example:**
 1 million rows × String(100) = 100 MB
@@ -301,7 +308,7 @@ ID,Name,Amount,Date,Active
 
 2. **Select Tool** - Convert:
    - ID → Int32
-   - Name → String(50)
+   - Name → V_String
    - Amount → Fixed Decimal(19.2)
    - Date → Keep as String (for now)
    - Active → String(1)
@@ -309,9 +316,9 @@ ID,Name,Amount,Date,Active
 3. **Formula Tool** - Convert Date and Active:
 ```
 // New column: OrderDate
-DateTimeParse([Date], "%m/%d/%Y")
+DateTimeParse([Date], "%m/%d/%Y")     // Data type: Date
 
-// New column: IsActive
+// New column: IsActive                 // Data type: Bool
 [Active] = "Y"
 ```
 
@@ -325,7 +332,7 @@ DateTimeParse([Date], "%m/%d/%Y")
 2. **Types affect behavior** - sorting, calculations, storage
 3. **Convert early** - fix types at the start of your workflow
 4. **Right-size strings** - don't waste memory on oversized fields
-5. **Use Auto Field** - automatically optimize types
+5. **Consider Auto Field** - reduce field sizes on large data
 6. **Fixed Decimal for money** - avoid floating-point precision issues
 
 ---
@@ -339,16 +346,16 @@ DateTimeParse([Date], "%m/%d/%Y")
 | `ToString()` | Convert to string |
 | `DateTimeParse()` | String to date |
 | `DateTimeFormat()` | Date to string |
-| `ToDate()` | Direct date conversion |
+| `ToDate()` | Convert a YYYY-MM-DD string, number, or date-time to a date |
 
 ### Common Type Settings
 | Data | Recommended Type |
 |------|-----------------|
-| IDs | Int32 or Int64 |
+| IDs | Int32 or Int64; text if they can start with zero |
 | Currency | Fixed Decimal(19.4) |
-| Names | String(100) |
+| Names | V_String or V_WString |
 | Descriptions | V_String |
-| Dates | DateTime |
+| Dates | Date (DateTime if you need the time) |
 | Yes/No flags | Bool |
 
 ---

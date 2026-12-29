@@ -52,58 +52,69 @@ Output information during workflow execution.
 | **Message** | Informational | None |
 | **Warning** | Potential issue | Yellow |
 | **Error** | Critical problem | Red |
-| **Field Conversion Error** | Type issues | Red |
+| **Field Conversion Error** | Type issues | Shown with other conversion errors |
+| **Error - And Stop Passing Records** | Critical problem; no more records leave the tool | Red |
 
 ### Configuration
+Choose **when** to send the message, then its type and text:
+
+- Before the first record
+- Before (or after) rows where an expression is true
+- After the last record
+
 ```
-Message Type: [Select type]
-Message Expression: "Processing " + ToString(Count) + " records"
+When:               Before Rows Where Expression is True
+Expression:         IsNull([Amount])
+Message Type:       Warning
+Message Expression: "Missing amount for order " + ToString([OrderID])
 ```
+
+All records pass through the tool either way, unless you choose the type that stops them. See [Message Tool](https://help.alteryx.com/designer/current/en/tools/developer/message-tool.html).
 
 ### Use Cases
 ```
 // Progress information
 "Starting data load..."
 
-// Record counts
+// Record count (add a RecordCount field first, for example with Summarize)
 "Loaded " + ToString([RecordCount]) + " records"
-
-// Conditional warnings
-IF [NullCount] > 0 THEN
-    "Warning: " + ToString([NullCount]) + " null values found"
-ENDIF
 ```
 
 ---
 
 ## The Test Tool
 
-Validate data and route based on conditions.
+Checks conditions and raises an **error** when one is not met. It does not split or route records: use a **Filter** tool for that. See [Test Tool](https://help.alteryx.com/designer/current/en/tools/developer/test-tool.html).
 
 ### How It Works
-- Define validation expressions
-- Records passing all tests → True output
-- Records failing any test → False output
+- Connect one or more data streams
+- Add named tests that you expect to be true
+- If a test fails, the workflow reports an error with the name you gave the test
 
 ### Configuration
 ```
-Test Expression: [Amount] > 0
-Error Message: "Amount must be positive"
-
-Test Expression: NOT IsNull([CustomerID])
-Error Message: "CustomerID is required"
+Test Name:  "All amounts are positive"
+Test Type:  Expression is true for all records
+Expression: [Amount] > 0
 ```
 
+*Exact option labels vary by version.*
+
 ### Multiple Tests
-Add multiple tests - all must pass for True output:
+Add several tests in one tool:
 ```
 Test 1: [Amount] > 0
 Test 2: NOT IsNull([Date])
 Test 3: Length([Name]) > 0
 ```
 
+By default, a test error is reported only when the workflow has no other errors.
+
+### Does a Failed Test Stop the Output?
+Not by itself. Other branches can still write their files. To prevent bad output, turn on **Cancel Running Workflow on Error** in the workflow's **Runtime** settings (with the AMP Engine this needs [version 2024.2 or later](https://help.alteryx.com/release-notes/en/designer-release-notes/designer-2024-2-release-notes.html)), write to a staging location first, and check the results before you publish them.
+
 ### Handling Failed Records
-Route failed records to:
+Use a Filter tool to route failed records to:
 - Log file for review
 - Error handling workflow
 - Notification system
@@ -114,19 +125,21 @@ Route failed records to:
 
 ### Handle NULLs
 ```
-// Bad - crashes on null
+// If either field is null, the result is null (no error is raised)
 [Quantity] * [Price]
 
-// Good - handles null
+// Flag the problem so someone can fix it
 IF IsNull([Quantity]) OR IsNull([Price])
-THEN 0
-ELSE [Quantity] * [Price]
+THEN "Missing input"
+ELSE "OK"
 ENDIF
 ```
 
+Replacing a missing price with 0 makes the total look complete when it is not. Do that only when 0 is the right business answer.
+
 ### Prevent Division by Zero
 ```
-// Bad - crashes when Denominator is 0
+// Risky - gives a null and a warning when Denominator is 0
 [Numerator] / [Denominator]
 
 // Good - safe division
@@ -138,13 +151,16 @@ ENDIF
 
 ### Safe Type Conversion
 ```
-// Bad - crashes on non-numeric
+// Risky - non-numeric text and nulls become 0
 ToNumber([TextField])
 
-// Good - handles errors
+// Better - keeps bad values as null so you can find them
+ToNumber([TextField], 0, 1)
+
+// Stricter - also rejects partly numeric text such as "123abc"
 IF REGEX_Match([TextField], "^-?[0-9]+\.?[0-9]*$")
 THEN ToNumber([TextField])
-ELSE 0
+ELSE NULL()
 ENDIF
 ```
 
@@ -163,7 +179,7 @@ ENDIF
 
 ### Required Fields
 ```
-// Using Test Tool
+// Expression for a Filter tool (to route records) or a Test tool (to raise an error)
 Test: NOT IsNull([CustomerID]) AND [CustomerID] != ""
 Error: "CustomerID is required"
 ```
@@ -192,8 +208,8 @@ Error: "Invalid order date"
 
 ### Referential Validation
 Use Join to check if values exist in reference table:
-- Inner Join → Only valid records
-- Left Join + Filter → Identify invalid references
+- J output → Records with a valid reference
+- L output → Records whose reference was not found
 
 ---
 
@@ -210,9 +226,9 @@ Build file paths dynamically:
 
 ### Default Values
 When file might be missing:
-1. Use Block Until Done to sequence
-2. Check file existence
-3. Proceed or use default data
+1. List the folder with the Directory tool
+2. Raise an error with a Test or Message tool if the expected file is not there
+3. Use default data only if that is documented and visible in the output
 
 ---
 
@@ -225,7 +241,7 @@ When file might be missing:
 
 ### API Connections
 - Handle HTTP error codes
-- Implement exponential backoff
+- Wait longer between each retry (exponential backoff)
 - Log failed requests
 
 ### Network Issues
@@ -256,8 +272,8 @@ Create a standardized log format:
 
 ### Logging Implementation
 1. Create log records with Formula tool
-2. Append to log file with Output tool
-3. Use Union to combine log streams
+2. Use Union to combine log streams
+3. Append to a database table (or an Excel sheet). The Output Data tool [does not append to an existing CSV file](https://community.alteryx.com/discussion/1239216/append-rows-in-a-csv-file); for CSV, write a new dated file for each run
 
 ---
 
@@ -266,12 +282,13 @@ Create a standardized log format:
 ### Skip Bad Records
 Route invalid records to error output, continue processing valid ones:
 ```
-[Input]───[Test]─T──[Process]───[Output]
-               └F──[Error Log]
+[Input]───[Filter: valid?]─T──[Process]───[Output]
+                         └F──[Error Log]
 ```
+Report how many records, and what total value, were set aside. Silently skipped records are a common cause of wrong totals.
 
 ### Default Values
-Replace invalid data with defaults:
+Replace invalid data with defaults, only where the default is agreed and documented:
 ```
 IIF(IsNull([Amount]), 0, [Amount])
 ```
@@ -295,15 +312,17 @@ When secondary data unavailable:
 
 ### Events Tab
 Configure workflow-level responses:
-1. **Workflow** > **Events** tab
-2. Add events for errors
-3. Configure notifications
+1. Click an empty area of the canvas
+2. In the Configuration window, open the **Events** tab
+3. Add an event and choose when it runs, such as **After Run With Errors**
+
+The Events tab is not available for batch, iterative, or location optimizer macros. See [Workflow Configuration](https://help.alteryx.com/designer/current/en/workflows/workflow-configuration.html).
 
 ### Email Notifications
 Send email on error:
 - Configure SMTP settings
 - Build error message
-- Include relevant details
+- Include relevant details, but not confidential data
 
 ### Run Command
 Execute external programs on error:
@@ -326,22 +345,17 @@ Insert Browse tools to inspect data:
 ### Disable Containers
 Isolate problem areas:
 1. Put sections in containers
-2. Disable containers to bypass
-3. Identify where error occurs
+2. Disable a container to stop its tools from running. Tools after it receive no data from it, so disable from the end of a branch backward
+3. Disable output tools while you test, so you do not overwrite good files
 
-### Run Partial Workflow
-- Select subset of tools
-- Right-click → Run
-- Test sections independently
+### Run Part of a Workflow
+Right-click a tool and choose **Run Until Selected Tool** (AMP Engine only). Tools after it do not run. See [Build Workflows](https://help.alteryx.com/designer/current/en/workflows/build-workflows.html).
 
 ### Cache and Run
-Cache data at problem points:
-1. Output to temporary file
-2. Input from file to continue
-3. Iterate faster on problem section
+Right-click a tool and choose **Cache and Run Workflow**. Later runs start from the cached data, so you can iterate faster. Clear the cache when the source data changes. You can also write to a temporary `.yxdb` file and read from it.
 
-### Workflow Meta Info
-Use **Workflow** > **View** > **XML View** for deep debugging
+### Workflow XML
+For deep debugging, turn on **Display XML in Properties Window** (**Options** > **User Settings** > **Edit User Settings** > **Advanced**)
 
 ---
 
@@ -377,12 +391,12 @@ Use **Workflow** > **View** > **XML View** for deep debugging
 
 ### Pattern: Validate-Process-Report
 ```
-[Input]───[Validate]─Pass──[Process]───[Output]
-                    └Fail──[Log Errors]───[Error Report]
+[Input]───[Filter: valid?]─T──[Process]───[Output]
+                         └F──[Log Errors]───[Error Report]
 ```
 
-### Pattern: Try-Catch with Macros
-Create a macro that attempts operation and catches failures.
+### Pattern: Isolate Risky Steps in Macros
+Alteryx has no try-catch. A batch macro can process one file or request at a time, so you can record which ones succeeded and which did not.
 
 ### Pattern: Checkpoint and Recovery
 Save progress at checkpoints, resume from last checkpoint on failure.
@@ -403,13 +417,13 @@ Length([Code]) = 5            // Exact length
 ### Safe Formula Patterns
 ```
 // Safe division
-IIF([D]=0, 0, [N]/[D])
+IIF([D]=0, NULL(), [N]/[D])
 
 // Null replacement
 IIF(IsNull([F]), "default", [F])
 
 // Safe conversion
-IIF(REGEX_Match([S],"^\d+$"), ToNumber([S]), 0)
+IIF(REGEX_Match([S],"^\d+$"), ToNumber([S]), NULL())
 ```
 
 ---

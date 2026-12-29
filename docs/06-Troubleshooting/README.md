@@ -34,7 +34,7 @@ Solutions to common Alteryx problems and debugging techniques.
 ### Unexpected Results
 1. Profile data at each step
 2. Check formulas for errors
-3. Verify Join types (Inner vs Left)
+3. Check the Join outputs (J, L, and R); unmatched records leave through L and R
 4. Look for duplicate records
 
 ### Out of Memory

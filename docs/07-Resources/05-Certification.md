@@ -6,14 +6,19 @@
 
 ## Certification Overview
 
-Alteryx offers professional certifications to validate your skills:
+**The program changed a lot in 2026.** Confirm what is available on the [official exam page](https://academy.alteryx.com/pages/50/certification-exams) before you plan your study. This table was reviewed in December 2026.
 
-| Certification | Level | Prerequisites |
-|---------------|-------|---------------|
-| **Core** | Foundation | None |
-| **Advanced** | Intermediate | Core recommended |
-| **Expert** | Advanced | Advanced required |
-| **Micro-Credentials** | Specialized | Varies |
+| Credential | Level | Status |
+|------------|-------|--------|
+| **Alteryx Essentials Certificate** | Entry | Available since January 20, 2026. Free. PDF certificate, no digital badge |
+| **Designer Core** | Foundation | Available. Free |
+| **Designer Advanced** | Intermediate | Being replaced; check whether it can still be booked |
+| **Alteryx Practitioner** | Intermediate | New exam planned for late 2026 or early 2027. We could not confirm that it has launched |
+| **Designer Expert, Predictive Master** | Advanced | Being retired or already retired. Sources disagree on the date (April or July 2026), so do not plan on taking them |
+| **Server exams** | Specialized | On hold |
+| **Micro-credentials** | Specialized | All retired January 20, 2026 |
+
+Credentials you already earned stay valid until they expire. Sources: [Evolving the Alteryx Certification Program](https://community.alteryx.com/en/discussion/1420550/evolving-the-alteryx-certification-program) and [Expert and Predictive exam changes](https://community.alteryx.com/discussion/1336129/important-update-expert-and-predictive-exam-changes-coming-soon).
 
 ---
 
@@ -34,19 +39,26 @@ Alteryx offers professional certifications to validate your skills:
 - Data cleansing
 
 ### Preparation
-1. Complete Alteryx Designer Core Training
+1. Complete Designer Core training in Alteryx Academy
 2. Practice with Weekly Challenges (Beginner level)
 3. Review tool documentation
 4. Build sample workflows
 
 ### Exam Format
-- Multiple choice and practical questions
-- Timed online exam
-- Available through Alteryx Community
+- 80 questions: multiple choice, multiple response, matching, and practical application
+- Free, online, on demand, and open book
+- 2 hours 30 minutes, according to Alteryx's prep guide. Some third-party sites say 2 hours, so check before you start
+- One attempt every 7 days
+- The certification is valid for 2 years
+- Alteryx reports pass or fail and says it does not publish passing scores. Treat any "80% to pass" figure you see online as unofficial
+
+Sources: [Core Exam Prep Guide](https://s3-us-west-1.amazonaws.com/ayx.policies/Core+Certification+Exam+Prep+Guide.pdf) and [Certification Program Guide](https://s3-us-west-1.amazonaws.com/ayx.policies/Alteryx+Certification+Program+Guide.pdf). The prep guide may be older than the current exam.
 
 ---
 
 ## Advanced Certification
+
+*Alteryx is replacing this exam. The topics below remain useful for study.*
 
 ### Who Should Take It
 - Experienced Alteryx users
@@ -78,43 +90,19 @@ Alteryx offers professional certifications to validate your skills:
 
 ## Expert Certification
 
-### Who Should Take It
-- Senior Alteryx professionals
-- Workflow architects
-- Those leading Alteryx implementations
-
-### Topics Covered
+*Do not plan on taking this exam. It is being retired or already has been (see the table above).* The topics are still worth learning for senior work:
 - Complex macro development
 - Advanced optimization
 - Workflow governance
-- Best practices
 - Error handling strategies
 - Integration patterns
 - Performance tuning
-
-### Preparation
-1. Significant hands-on experience
-2. Advanced training completion
-3. Portfolio of complex workflows
-4. Expert-level Weekly Challenges
-
-### Exam Format
-- Comprehensive assessment
-- Practical workflow creation
-- Most challenging certification
 
 ---
 
 ## Micro-Credentials
 
-Specialized certifications for specific areas:
-
-| Credential | Focus Area |
-|------------|------------|
-| Machine Learning | Predictive tools, ML workflows |
-| Reporting | Reports, visualization |
-| Spatial | Geographic analysis |
-| Server | Alteryx Server administration |
+*All micro-credential exams were retired on January 20, 2026.* The Alteryx Essentials Certificate is the new entry-level option.
 
 ---
 
@@ -127,8 +115,8 @@ Certifications test practical skills:
 - Solve real problems
 
 ### 2. Weekly Challenges
-Best free practice resource:
-- [Weekly Challenge Archive](https://community.alteryx.com/t5/Weekly-Challenge/bd-p/weeklychallenge)
+A free practice resource:
+- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenges/Weekly-Challenge-Index-amp-Welcome-Page-1/td-p/48275)
 - Start with beginner, progress up
 - Study community solutions
 
@@ -139,16 +127,17 @@ Know each tool deeply:
 - Common patterns
 
 ### 4. Formula Expertise
-Formula tool is heavily tested:
-- Memorize common functions
+Formulas come up often:
+- Learn the common functions and where to look up the rest
 - Practice date calculations
 - Master conditional logic
 
 ### 5. Mock Exams
 Practice under exam conditions:
 - Time yourself
-- Don't look up answers
+- Practice looking things up quickly, since the Core exam is open book
 - Review mistakes
+- Avoid sites that sell "real exam questions". They may be wrong, and using them may break the exam rules
 
 ---
 
@@ -173,7 +162,7 @@ Practice under exam conditions:
 - [ ] Cross Tab, Transpose
 - [ ] Download tool
 
-### Expert Must-Know
+### Senior-Level Topics
 - [ ] All Advanced topics
 - [ ] Batch and Iterative macros
 - [ ] Interface tools
@@ -209,12 +198,13 @@ Practice under exam conditions:
 ## After Certification
 
 ### Benefits
-- LinkedIn badge
+- Digital badge for Designer exams (the Essentials Certificate is a PDF only)
 - Resume credential
 - Community recognition
-- Career advancement
+- Evidence of skills for employers. It does not guarantee a job or a raise
 
 ### Maintaining Certification
+- Note your expiry date; Core is valid for 2 years
 - Stay current with new versions
 - Continue practicing
 - Participate in community
@@ -225,10 +215,10 @@ Practice under exam conditions:
 ## Resources for Preparation
 
 ### Free Resources
-- [Alteryx Academy](https://community.alteryx.com/t5/Alteryx-Academy/ct-p/alteryx-academy)
-- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenge/bd-p/weeklychallenge)
-- [Tool Mastery Index](https://community.alteryx.com/t5/Tool-Mastery-Index/bd-p/tool-mastery-index)
-- This guide!
+- [Alteryx Academy](https://academy.alteryx.com/)
+- [Weekly Challenges](https://community.alteryx.com/t5/Weekly-Challenges/Weekly-Challenge-Index-amp-Welcome-Page-1/td-p/48275)
+- [Core Exam Prep Guide](https://s3-us-west-1.amazonaws.com/ayx.policies/Core+Certification+Exam+Prep+Guide.pdf)
+- This guide
 
 ### Study Groups
 - Community forums
@@ -240,13 +230,14 @@ Practice under exam conditions:
 ## Quick Reference
 
 ### Core Exam Focus
-| Topic | Weight |
-|-------|--------|
-| Data Input/Output | 15% |
-| Data Transformation | 30% |
-| Joins and Blending | 20% |
-| Summarization | 15% |
-| Formulas | 20% |
+From Alteryx's [Core Exam Prep Guide](https://s3-us-west-1.amazonaws.com/ayx.policies/Core+Certification+Exam+Prep+Guide.pdf), which was written for Designer 2022.1 and may have been updated since:
+
+| Section | Weight |
+|---------|--------|
+| Input/Output Data and Preparation | 36% |
+| Blend Data and Parse | 26% |
+| Transform Data | 25% |
+| General Designer Knowledge and Optimization | 13% |
 
 ### Common Exam Scenarios
 1. Clean messy data

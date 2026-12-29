@@ -53,24 +53,23 @@ Explicitly map fields from each input to output.
 
 ## Configuration Options
 
-### Set Field Order
-Choose which input determines output field order:
-- **Auto** - First connected input
-- **Specific input** - Choose input number
+### When Columns Differ
+For matching by name, choose what to output:
+- **Output All Fields** - Keep every column; fill gaps with Null
+- **Output Common Subset of Fields** - Keep only the columns that all inputs share
 
-### Output Union Field Indicator
-Add a field showing which input each row came from:
+Column names come from input #1.
+
+### Set a Specific Output Order
+Choose the order in which the inputs are stacked. This can slow the workflow.
+
+### Track the Source of Each Row
+The Union tool does not add a source column. Add one with a Formula tool on each input before the Union:
 ```
-[x] Output Union Field Indicator
-Field Name: SourceInput
+SourceInput = "January"
 ```
 
-Result adds column:
-| Data | SourceInput |
-|------|-------------|
-| A    | 1           |
-| B    | 1           |
-| C    | 2           |
+See [Union Tool](https://help.alteryx.com/current/en/designer/tools/join/union-tool.html).
 
 ---
 
@@ -82,13 +81,12 @@ All inputs have identical columns - straightforward stacking.
 ### Different Columns
 Columns unique to one input:
 - Other inputs get NULL for that column
-- Or use Manual mode to drop
+- Or choose Output Common Subset of Fields to drop it
 
 ### Different Data Types
 Same column name, different types:
-- Union tries to reconcile
-- May convert to String
-- Use Select before Union for consistency
+- The output type may not be the one you want, and values can be lost in conversion
+- Use Select before Union to set the same type on every input
 
 ---
 
@@ -128,10 +126,7 @@ Make column names and types consistent:
 ```
 
 ### 2. Use Source Indicator
-Track which input each row came from:
-```
-[x] Output Union Field Indicator
-```
+Track which input each row came from. Add a source field with a Formula tool before the Union.
 
 ### 3. Check Column Alignment
 Verify columns match as expected:
@@ -148,10 +143,11 @@ In position-based matching:
 ## Common Patterns
 
 ### Pattern: Dynamic File Union
-Read files from folder, union all:
+Read files from a folder:
 ```
-[Directory]──[Dynamic Input]──[Union]
+[Directory]──[Dynamic Input]──[Continue...]
 ```
+Dynamic Input already stacks files that share the same structure, so no Union is needed. Files with a different structure are skipped with a warning; read those with a batch macro set to configure by name.
 
 ### Pattern: Add Source Identifier
 Before union, add source field:
@@ -173,7 +169,7 @@ After Filter or other split:
 ## Troubleshooting
 
 ### Missing Data
-- Check column names match (case-sensitive)
+- Check that column names match exactly
 - Verify inputs are connected
 - Check for empty inputs
 
@@ -184,11 +180,11 @@ After Filter or other split:
 
 ### Type Conflicts
 - Same column name, different types
-- All converted to String
+- Check the output type in the Metadata view
 - Use Select to set consistent types
 
 ### Row Order
-- Output order: Input 1, then Input 2, etc.
+- Turn on **Set a Specific Output Order** if the order of inputs matters
 - Use Sort after Union if specific order needed
 
 ---
@@ -199,8 +195,8 @@ After Filter or other split:
 |-------|------|
 | Stacks rows vertically | Combines columns horizontally |
 | Adds more rows | Adds more columns |
-| Inputs need same structure | Inputs need matching key |
-| Like SQL UNION | Like SQL JOIN |
+| Inputs should have similar columns | Inputs need matching key |
+| Like SQL UNION ALL (keeps duplicates) | Like SQL JOIN |
 
 ```
 Union:          Join:
@@ -259,7 +255,9 @@ Output (by Name):
 
 ### Example 3: With Source Indicator
 ```
-Configuration: Output Union Field = "Source"
+Before the Union:
+  Input 1 → Formula: Source = 1
+  Input 2 → Formula: Source = 2
 
 Output:
 | ID | Name  | Source |
@@ -273,9 +271,9 @@ Output:
 ## Related Tools
 
 - [Join](01-Join.md) - Combine on matching keys
-- [Append Fields](03-Append-Fields.md) - Add columns from another source
+- [Append Fields](03-Other-Join-Tools.md#append-fields) - Attach a small table to every row
 - Dynamic Input - Read multiple files
 
 ---
 
-[← Join](01-Join.md) | [Next: Append Fields →](03-Append-Fields.md)
+[← Join](01-Join.md) | [Next: Append Fields →](03-Other-Join-Tools.md#append-fields)

@@ -6,20 +6,22 @@
 
 ## Official Alteryx Resources
 
+*Reviewed December 2026. Alteryx Community moved to a new platform on April 15, 2026. Most older links redirect, but content more than five years old was not moved ([announcement](https://community.alteryx.com/discussion/1435847/alteryx-community-platform-migration-what-you-need-to-know)). If a link fails, search the site.*
+
 ### Documentation
 - **[Alteryx Help](https://help.alteryx.com/)** - Official documentation
-- **[Tool Mastery Index](https://community.alteryx.com/t5/Tool-Mastery-Index/bd-p/tool-mastery-index)** - Deep dives into each tool
-- **[Release Notes](https://help.alteryx.com/release-notes)** - What's new in each version
+- **Tool Mastery** - Deep dives into individual tools; search Community for "Tool Mastery" plus the tool name ([example: Data Cleansing](https://community.alteryx.com/en/discussion/31753/tool-mastery-data-cleansing))
+- **[Release Notes](https://help.alteryx.com/20241/en/release-notes.html)** - What's new in each version
+- **[Version Support Policy](https://help.alteryx.com/release-notes/en/version-support-policy.html)** - Which releases are supported, and until when
 
 ### Community
 - **[Alteryx Community](https://community.alteryx.com/)** - Forums, discussions, solutions
-- **[Weekly Challenge](https://community.alteryx.com/t5/Weekly-Challenge/bd-p/weeklychallenge)** - Practice problems
-- **[Knowledge Base](https://community.alteryx.com/t5/Alteryx-Knowledge-Base/ct-p/alteryx-knowledge-base)** - Articles and solutions
+- **[Weekly Challenge](https://community.alteryx.com/t5/Weekly-Challenges/Weekly-Challenge-Index-amp-Welcome-Page-1/td-p/48275)** - Practice problems
+- **[Knowledge Base](https://knowledge.alteryx.com/)** - Articles and solutions
 
 ### Learning
-- **[Alteryx Academy](https://community.alteryx.com/t5/Alteryx-Academy/ct-p/alteryx-academy)** - Free training courses
-- **[Interactive Lessons](https://community.alteryx.com/t5/Interactive-Lessons/ct-p/interactive-lessons)** - Guided tutorials
-- **[Certification](https://community.alteryx.com/t5/Certification/ct-p/alteryx-certification)** - Official certifications
+- **[Alteryx Academy](https://academy.alteryx.com/)** - Official training, now a separate site from Community
+- **[Certification exams](https://academy.alteryx.com/pages/50/certification-exams)** - Current official exams
 
 ---
 
@@ -49,7 +51,7 @@ While Alteryx-specific books are limited, these related topics are helpful:
 ## Blogs and Articles
 
 ### Alteryx Community Blog
-- **[Community Blog](https://community.alteryx.com/t5/Alteryx-Community-Blog/bg-p/CommunityBlog)** - Tips, news, and updates
+- **[Community](https://community.alteryx.com/)** blogs - Tips, news, and updates
 
 ### Data Analytics Blogs
 Many data analytics blogs cover Alteryx alongside other tools.
@@ -62,14 +64,14 @@ Many data analytics blogs cover Alteryx alongside other tools.
 - New challenge every week
 - Various difficulty levels
 - Community solutions to learn from
-- **[Start Here](https://community.alteryx.com/t5/Weekly-Challenge/bd-p/weeklychallenge)**
+- **[Start Here](https://community.alteryx.com/t5/Weekly-Challenges/Weekly-Challenge-Index-amp-Welcome-Page-1/td-p/48275)**
 
 ### Sample Workflows
 - Explore Alteryx sample workflows
 - **Help** > **Sample Workflows** in Designer
 
 ### This Repository
-- `examples/workflows/` - Ready-to-use workflows
+- `examples/workflows/` - Planned; no workflow files yet
 - `examples/sample-data/` - Practice data files
 
 ---
@@ -77,7 +79,7 @@ Many data analytics blogs cover Alteryx alongside other tools.
 ## Events and Webinars
 
 ### Inspire Conference
-Annual Alteryx user conference with:
+Annual Alteryx user conference (the 2026 event was held May 18-21 in Orlando). Check alteryx.com for the next dates. It offers:
 - Training sessions
 - Networking
 - New feature announcements
@@ -94,26 +96,26 @@ Annual Alteryx user conference with:
 ### Community Forums
 1. Search for existing answers
 2. Post detailed question if needed
-3. Include workflow snippet if relevant
+3. Include workflow snippet if relevant (check it for passwords and connection details first)
 4. Tag appropriately
 
 ### Support
 - Licensed users: Alteryx Support Portal
-- Trial users: Community forums
+- Trial users: Community forums (trials do not include Support access)
 
 ### Tips for Good Questions
 1. Describe what you're trying to do
 2. Explain what you've tried
-3. Include sample data
+3. Include made-up sample data that shows the problem. Never post client, employee, or other confidential data
 4. Share error messages
-5. Post workflow screenshots
+5. Post workflow screenshots, after checking them for server names, file paths, and real data
 
 ---
 
 ## Stay Updated
 
 ### Release Cadence
-Alteryx releases quarterly updates:
+Alteryx publishes long-term support (LTS) releases, supported for about 24 months, and shorter-lived Designer-only releases in between. In 2026 these were 2026.1 in May (LTS), 2026.2 in August (Designer only), and 2026.3 in October (LTS). See the [Version Support Policy](https://help.alteryx.com/release-notes/en/version-support-policy.html). Releases bring:
 - New features
 - Bug fixes
 - Performance improvements
@@ -137,6 +139,8 @@ Many cities have Alteryx user groups:
 - LinkedIn groups
 - Slack communities
 - Discord servers
+
+These are not run by Alteryx. Do not share confidential data in them.
 
 Search for "Alteryx user group [your city]" to find local groups.
 

@@ -12,7 +12,7 @@ In this tutorial, you'll build a complete workflow that:
 3. Adds a calculated column
 4. Outputs the results
 
-This covers the fundamentals you'll use in every Alteryx workflow.
+This covers fundamentals you'll use in most Alteryx workflows.
 
 ---
 
@@ -86,7 +86,9 @@ Your workflow now looks like:
 
 ## Step 3: Add Select Tool
 
-The Select tool lets you choose which columns to keep and rename them.
+The Select tool lets you choose which columns to keep, rename them, and set their data types.
+
+**Why you need it here:** A CSV file has no data types, so Alteryx reads every column as text. If you skip this step, the multiplication in Step 5 will fail because `Quantity` and `Price` are still text.
 
 ### Add the Tool
 1. Find **Select** in the Preparation category
@@ -105,16 +107,19 @@ The Select tool lets you choose which columns to keep and rename them.
 1. Click the Select tool
 2. You see a list of all columns
 3. For this tutorial, keep all columns checked
-4. Notice you could:
+4. Change these data types using the **Type** dropdown:
+   - `Quantity` → `Int32`
+   - `Price` → `FixedDecimal`, size `19.2`
+   - `OrderDate` → `Date`
+5. Notice you could also:
    - Uncheck columns to remove them
-   - Change the column order by dragging
+   - Change the column order
    - Rename columns by editing the name
-   - Change data types using the dropdown
 
 ### Run and Verify
 1. Press Ctrl+R to run
 2. Click the Select tool
-3. Verify data flows through unchanged
+3. Verify all 8 rows and 6 columns are still there, with no conversion errors in the Results window
 
 ---
 
@@ -150,7 +155,7 @@ We'll keep only Electronics products:
 ### Run and Verify
 1. Run the workflow (Ctrl+R)
 2. Click the Filter tool
-3. In Results, notice two tabs at the bottom: **T** and **F**
+3. In Results, switch between the **T** and **F** outputs
 4. **T** should show 5 rows (Electronics only)
 5. **F** should show 3 rows (Office products)
 
@@ -173,13 +178,13 @@ The Formula tool creates new columns or modifies existing ones.
 We'll calculate Total Sales (Quantity × Price):
 
 1. Click the Formula tool
-2. In **Output Column**, select `-- Create New Column --`
+2. In **Output Column**, choose the option to add a new column
 3. Name it: `TotalSales`
 4. In the expression box, type:
    ```
    [Quantity] * [Price]
    ```
-5. Set **Data Type** to: `Double` (8.2)
+5. Set **Data Type** to: `FixedDecimal` with size `19.2` (suited to money amounts)
 
 ### Understanding the Expression
 - `[Quantity]` references the Quantity column
@@ -215,16 +220,18 @@ The Output Data tool saves your results.
 4. Choose a location and filename: `electronics_sales.csv`
 5. Click Save
 
+**Caution:** Running the workflow again replaces this file without asking. Never point an output at your source data.
+
 ### Output Options
 In the Configuration, you can:
 - Choose file format (CSV, Excel, database, etc.)
 - Set delimiters and encoding
-- Choose to append or overwrite
+- For database and Excel outputs, choose whether to append or overwrite
 - Configure headers
 
 ### Run Final Workflow
 1. Run the workflow (Ctrl+R)
-2. Check the Messages tab - should say "0 errors, 0 warnings"
+2. Check the messages in the Results window - there should be no errors
 3. Open your output file to verify the results
 
 ---
@@ -234,13 +241,13 @@ In the Configuration, you can:
 ```
 [Input Data]───[Select]───[Filter]─T──[Formula]───[Output Data]
      ↓              ↓          ↓           ↓             ↓
-  Read CSV     Choose      Keep only   Calculate    Save
-   file        columns    Electronics  TotalSales  results
+  Read CSV     Set data    Keep only   Calculate    Save
+   file         types     Electronics  TotalSales  results
 ```
 
 **What it does:**
 1. Reads 8 rows from CSV
-2. Passes all 6 columns
+2. Passes all 6 columns and sets their data types
 3. Filters to 5 Electronics rows
 4. Adds TotalSales column (now 7 columns)
 5. Saves 5 rows to output file
@@ -250,8 +257,8 @@ In the Configuration, you can:
 ## Enhancing Your Workflow
 
 ### Add Annotations
-1. Right-click any tool
-2. Select **Add Annotation**
+1. Select any tool
+2. Press **F2**, or open the **Annotation** tab in the Configuration window
 3. Type a description of what the tool does
 
 ### Add a Comment Tool
@@ -261,7 +268,7 @@ In the Configuration, you can:
 
 ### Clean Up Layout
 1. Select all tools (Ctrl+A)
-2. Right-click > **Align** > **Horizontal Center**
+2. Press Ctrl+Shift+Minus to align them horizontally
 3. Space tools evenly for readability
 
 ---
@@ -281,7 +288,7 @@ In the Configuration, you can:
 ### Formula Error
 - Check column names are spelled correctly
 - Use square brackets: `[ColumnName]`
-- Verify data types are compatible
+- Verify data types are compatible. If `Quantity` or `Price` is still text, go back to Step 3
 
 ### Output File Won't Save
 - Check you have write permissions
@@ -300,7 +307,7 @@ Modify the workflow to filter for:
 ### Exercise 2: Additional Calculations
 Add more Formula tools to calculate:
 - `DiscountedPrice`: Price with 10% discount
-- `Revenue`: TotalSales rounded to 2 decimal places
+- `Revenue`: TotalSales rounded to 2 decimal places. Use `Round([TotalSales], 0.01)`; the second argument is the multiple to round to, not the number of decimals
 
 ### Exercise 3: Multiple Outputs
 - Send Electronics to one file

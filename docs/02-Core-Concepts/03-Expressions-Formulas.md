@@ -6,7 +6,7 @@
 
 ## Introduction
 
-The Formula tool is one of the most powerful and frequently used tools in Alteryx. Master expressions and you can transform any data.
+The Formula tool is one of the most powerful and frequently used tools in Alteryx. Expressions let you calculate, clean, and reshape values.
 
 ---
 
@@ -57,10 +57,13 @@ Pow([Base], 2)
 Abs([Number])
 
 // Rounding
-Round([Number], 2)      // 2 decimal places
+Round([Number], 0.01)   // 2 decimal places (nearest multiple of 0.01)
+Round([Number], 1)      // Nearest whole number
 Ceil([Number])          // Round up
 Floor([Number])         // Round down
 ```
+
+**Watch out:** The second argument of `Round` is the **multiple** to round to, not the number of decimal places. `Round(3.456, 2)` returns 4, not 3.46. If you are used to Excel's `ROUND`, check every rounding formula. See [Math Functions](https://help.alteryx.com/current/en/designer/functions/math-functions.html).
 
 ### String Operations
 ```
@@ -130,8 +133,13 @@ ELSE "F"
 ENDIF
 ```
 
-### SWITCH-CASE Alternative
-Use nested IFs or look up in a join instead:
+### Switch
+`Switch(value, default, case1, result1, case2, result2, ...)` maps one field to many results. The default comes second:
+```
+Switch([Code], "Unknown", "A", "Apple", "B", "Banana", "C", "Cherry")
+```
+
+The same logic with IF:
 ```
 IF [Code] = "A" THEN "Apple"
 ELSEIF [Code] = "B" THEN "Banana"
@@ -139,6 +147,8 @@ ELSEIF [Code] = "C" THEN "Cherry"
 ELSE "Unknown"
 ENDIF
 ```
+
+For long lists, keep the mapping in a file and join to it instead.
 
 ### Null Handling
 ```
@@ -165,6 +175,8 @@ NULL()  // Returns null value
 | `>=` | Greater or equal | `[Amount] >= 100` |
 | `<=` | Less or equal | `[Amount] <= 100` |
 
+**Text comparisons ignore upper and lower case.** `"Active" = "ACTIVE"` is true in a formula ([Operators, 2023.1 documentation](https://help.alteryx.com/20231/designer/operators)). The Join tool works differently: it treats them as different values. Test this on your version, or write `Uppercase([Status]) = "ACTIVE"` so that it does not matter. If you need an exact-case match, use `REGEX_Match` with a third argument of 0.
+
 ### Logical Operators
 ```
 // AND - both must be true
@@ -187,7 +199,7 @@ NOT [IsDeleted]
 ### Manipulation
 | Function | Description | Example |
 |----------|-------------|---------|
-| `Trim(s)` | Remove whitespace | `Trim("  hello  ")` → `"hello"` |
+| `Trim(s, [chars])` | Remove whitespace, or any of the listed characters, from both ends | `Trim("  hello  ")` → `"hello"` |
 | `Left(s, n)` | First n chars | `Left("hello", 2)` → `"he"` |
 | `Right(s, n)` | Last n chars | `Right("hello", 2)` → `"lo"` |
 | `Substring(s, start, len)` | Extract portion | `Substring("hello", 1, 3)` → `"ell"` |
@@ -200,9 +212,11 @@ NOT [IsDeleted]
 |----------|-------------|---------|
 | `Length(s)` | String length | `Length("hello")` → `5` |
 | `FindString(s, search)` | Find position | `FindString("hello", "l")` → `2` |
-| `Contains(s, search)` | Check contains | `Contains("hello", "ell")` → `True` |
-| `StartsWith(s, prefix)` | Check start | `StartsWith("hello", "he")` → `True` |
-| `EndsWith(s, suffix)` | Check end | `EndsWith("hello", "lo")` → `True` |
+| `Contains(s, search, [CaseInsensitive=1])` | Check contains | `Contains("hello", "ELL")` → `True`; `Contains("hello", "ELL", 0)` → `False` |
+| `StartsWith(s, prefix, [CaseInsensitive=1])` | Check start | `StartsWith("hello", "he")` → `True` |
+| `EndsWith(s, suffix, [CaseInsensitive=1])` | Check end | `EndsWith("hello", "lo")` → `True` |
+
+`Contains`, `StartsWith`, and `EndsWith` ignore case unless you pass 0 as the third argument. `FindString` is case-sensitive.
 
 ### Case Conversion
 | Function | Description | Example |
@@ -219,17 +233,17 @@ NOT [IsDeleted]
 | Function | Description | Example |
 |----------|-------------|---------|
 | `Abs(n)` | Absolute value | `Abs(-5)` → `5` |
-| `Round(n, d)` | Round to d decimals | `Round(3.456, 2)` → `3.46` |
+| `Round(n, mult)` | Round to the nearest multiple | `Round(3.456, 0.01)` → `3.46` |
 | `Ceil(n)` | Round up | `Ceil(3.2)` → `4` |
 | `Floor(n)` | Round down | `Floor(3.8)` → `3` |
 | `Mod(n, d)` | Remainder | `Mod(10, 3)` → `1` |
 | `Pow(base, exp)` | Power | `Pow(2, 3)` → `8` |
 | `Sqrt(n)` | Square root | `Sqrt(16)` → `4` |
 
-### Statistics
+### Random and Logarithm
 | Function | Description |
 |----------|-------------|
-| `RandInt(max)` | Random integer 0 to max-1 |
+| `RandInt(max)` | Random integer 0 to max, inclusive |
 | `Rand()` | Random decimal 0 to 1 |
 | `Log(n)` | Natural logarithm |
 | `Log10(n)` | Base-10 logarithm |
@@ -251,9 +265,11 @@ NOT [IsDeleted]
 | `DateTimeMonth(dt)` | Month (1-12) | `1` |
 | `DateTimeDay(dt)` | Day (1-31) | `15` |
 | `DateTimeHour(dt)` | Hour (0-23) | `14` |
-| `DateTimeMinute(dt)` | Minute (0-59) | `30` |
-| `DateTimeSecond(dt)` | Second (0-59) | `45` |
-| `DateTimeDayOfWeek(dt)` | Day of week (1=Sun) | `3` |
+| `DateTimeMinutes(dt)` | Minute (0-59) | `30` |
+| `DateTimeSeconds(dt)` | Second (0-59) | `45` |
+| `DateTimeFormat(dt, "%A")` | Day of week name | `Monday` |
+
+`DateTimeMinutes` and `DateTimeSeconds` are plural; the others are singular. See [DateTime Functions](https://help.alteryx.com/current/en/designer/functions/datetime-functions.html).
 
 ### Date Arithmetic
 ```
@@ -263,10 +279,12 @@ DateTimeAdd([Date], 2, "months")
 DateTimeAdd([Date], 7, "days")
 DateTimeAdd([Date], 24, "hours")
 
-// Difference between dates
+// Difference between dates (first date minus second, whole units only)
 DateTimeDiff([EndDate], [StartDate], "days")
 DateTimeDiff([EndDate], [StartDate], "months")
 ```
+
+Only complete units count. From January 15 to February 14 is 0 months. Adding months stops at the month end: January 30, 2016 plus 1 month is February 29, 2016.
 
 ### Parsing and Formatting
 ```
@@ -306,18 +324,24 @@ DateTimeFormat([Date], "%B %d, %Y")     // January 15, 2024
 |----------|---------|---------|
 | `ToNumber(s)` | String to number | `ToNumber("123")` → `123` |
 | `ToString(n)` | Number to string | `ToString(123)` → `"123"` |
-| `ToNumber(s, decimal, thousands)` | Locale-aware | `ToNumber("1.234,56", ",", ".")` |
+| `ToNumber(s, [bIgnoreErrors], [keepNulls], [decimalSeparator])` | Control errors, nulls, and the decimal mark | `ToNumber("123456,789", 1, 1, ",")` → `123456.789` |
+| `ToDate(s)` | YYYY-MM-DD string to date | `ToDate("2024-01-15")` |
+
+**Watch out:** `ToNumber` returns **0** for text that is not a number (and for Null) unless `keepNulls` is 1. For numbers with a thousands separator, remove it first: `ToNumber(Replace([Amount], ",", ""))`. For European-style `1.234,56`: `ToNumber(Replace([Amount], ".", ""), 0, 1, ",")`.
 
 ---
 
 ## Regular Expressions
 
 ### REGEX_Match
-Check if pattern matches:
+Check if the **whole** string matches a pattern:
 ```
 REGEX_Match([Email], ".+@.+\..+")  // Basic email check
 REGEX_Match([Phone], "^\d{3}-\d{3}-\d{4}$")  // Phone format
+REGEX_Match([Notes], ".*urgent.*")  // Text anywhere in the field
 ```
+
+The regex functions ignore case by default. Add a final argument of 0 to make them case-sensitive, for example `REGEX_Match([Code], "[A-Z]{3}", 0)`.
 
 ### REGEX_Replace
 Replace matching patterns:
@@ -359,10 +383,15 @@ REGEX_CountMatches([Text], "[aeiou]")  // Count vowels
 // Remove all non-digits
 REGEX_Replace([Phone], "[^0-9]", "")
 
-// Format as (XXX) XXX-XXXX
-"(" + Left([CleanPhone], 3) + ") " +
-Substring([CleanPhone], 3, 3) + "-" +
-Right([CleanPhone], 4)
+// Drop a leading US country code (11 digits starting with 1)
+IF Length([CleanPhone]) = 11 AND Left([CleanPhone], 1) = "1"
+THEN Right([CleanPhone], 10) ELSE [CleanPhone] ENDIF
+
+// Format as (XXX) XXX-XXXX only when there are exactly 10 digits
+IF Length([CleanPhone]) = 10
+THEN "(" + Left([CleanPhone], 3) + ") " + Substring([CleanPhone], 3, 3) + "-" + Right([CleanPhone], 4)
+ELSE [Phone]
+ENDIF
 ```
 
 ### Calculate Age
@@ -372,7 +401,7 @@ DateTimeDiff(DateTimeToday(), [BirthDate], "years")
 
 ### Fiscal Year
 ```
-// Fiscal year starts in July
+// Fiscal year starts in July and is named for the year it ends
 IF DateTimeMonth([Date]) >= 7
 THEN DateTimeYear([Date]) + 1
 ELSE DateTimeYear([Date])
@@ -398,16 +427,19 @@ ENDIF
 
 ### Percent Change
 ```
-([CurrentValue] - [PreviousValue]) / [PreviousValue] * 100
+IF IsNull([PreviousValue]) OR [PreviousValue] = 0 THEN NULL()
+ELSE ([CurrentValue] - [PreviousValue]) / [PreviousValue] * 100
+ENDIF
 ```
 
 ### Handle Division by Zero
 ```
 IF [Denominator] = 0 OR IsNull([Denominator])
-THEN 0
+THEN NULL()
 ELSE [Numerator] / [Denominator]
 ENDIF
 ```
+Without this check, dividing by zero gives a Null and a warning. Return 0 instead of `NULL()` only if 0 is a true answer for your report; a made-up 0 can distort averages and hide missing data.
 
 ---
 
@@ -443,7 +475,7 @@ Expression 3: [Total] = [Subtotal] + [Tax]     // Can use Tax
 ### "Field not found"
 - Check spelling of column name
 - Ensure column exists at that point in workflow
-- Column names are case-sensitive
+- Match the column name exactly as shown in the Results window, including spaces
 
 ### "Type mismatch"
 - Converting incompatible types

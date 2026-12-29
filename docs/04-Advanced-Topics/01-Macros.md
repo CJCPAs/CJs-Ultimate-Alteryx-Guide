@@ -61,6 +61,8 @@ Replace output with **Macro Output** tool:
 2. Change file type to **Macro (.yxmc)**
 3. Save to accessible location
 
+**Shortcut:** Select tools on the canvas, right-click, and choose **Convert to Macro**. Save and run the workflow first. Some tools (such as Python and In-DB) and data types cannot be converted this way. See [Macros](https://help.alteryx.com/designer/current/en/apps-and-macros/macros.html).
+
 ### Step 4: Use the Macro
 1. Right-click canvas > **Insert** > **Macro**
 2. Browse to your .yxmc file
@@ -121,10 +123,12 @@ Interface Tool → Action → Target Tool
 ```
 
 Action Types:
-- Update Value
-- Update Select
-- Update String
-- Update Connection
+- Update Value (replace a setting with what the user entered)
+- Update Value with Formula
+- Update Select tool (with a multi-select List Box)
+- Update Raw XML with Formula (advanced; needs care with XML)
+
+The choices depend on the tool you connect to. See [Action Tool](https://help.alteryx.com/20231/en/designer/tools/interface-tools/action-tool.html).
 
 ---
 
@@ -139,6 +143,8 @@ Run the same process for different groups or parameters.
                      ├──[Your Logic]──[Macro Output]
 [Macro Input]────────┘
 ```
+
+Group By settings on the macro let each control value receive only its own rows. **Without a Group By, every iteration processes all of the data**, which multiplies the output.
 
 ### Control Parameter
 Defines what changes each iteration:
@@ -179,14 +185,15 @@ Repeat until a condition is met.
 2. **Iteration Output**: Data to pass to next iteration
 3. **Condition**: When to stop
 4. **Macro Output**: Final results
+5. **Maximum iterations**: A safety limit set in the Interface Designer. If the macro stops because it hit the limit, records may be unfinished, so check for that
 
 ### Example: Newton-Raphson
-Calculate until difference < 0.001:
+Find the square root of 20. Each step averages the estimate with 20 ÷ estimate, and stops when the change is less than 0.001:
 ```
-Iteration 1: Estimate = 5
-Iteration 2: Estimate = 4.5
-Iteration 3: Estimate = 4.472
-(Stop when change < threshold)
+Start:       Estimate = 5
+Iteration 1: Estimate = 4.5       (change 0.5)
+Iteration 2: Estimate = 4.47222   (change 0.0278)
+Iteration 3: Estimate = 4.47214   (change 0.00009, so stop)
 ```
 
 ---
@@ -224,6 +231,7 @@ MyMacro_v1.yxmc
 MyMacro_v2.yxmc
 MyMacro_v2.1.yxmc
 ```
+Workflows point to the macro file, so changing a shared macro changes every workflow that uses it the next time it runs. Release 2026.3 adds version pinning for macros inserted from the Alteryx library.
 
 ---
 
@@ -239,7 +247,9 @@ Store macros in:
 1. **Options** > **User Settings** > **Edit User Settings**
 2. **Macros** tab
 3. Add folder path
-4. Macros appear in tool palette
+4. Name the category; macros in that folder appear there in the tool palette
+
+When you publish or share a workflow, include its macros in the package, or the other person will see a missing-macro error.
 
 ---
 
@@ -258,7 +268,7 @@ Right-click macro in workflow:
 - View intermediate data
 
 ### Debug Mode
-Insert Browse tools in macro to see intermediate results.
+Browse tools inside a macro do not show results in the parent workflow. To see intermediate data, open the macro itself and run it with sample data in the Macro Input tool, or use the debug option in the Interface Designer (Ctrl+Alt+D).
 
 ---
 
@@ -301,14 +311,16 @@ Insert Browse tools in macro to see intermediate results.
 ### Macro File Types
 | Extension | Type |
 |-----------|------|
-| .yxmc | Standard Macro |
+| .yxmc | Macro (standard, batch, iterative, or location optimizer) |
 | .yxwz | Analytic App |
+| .yxzp | Packaged workflow, with its macros and other files |
 
 ### Interface → Action Connections
 | Interface | Common Actions |
 |-----------|----------------|
-| Text Box | Update Value, Update String |
-| Drop Down | Update Value, Update Select |
+| Text Box | Update Value, Update Value with Formula |
+| Drop Down | Update Value, Update Value with Formula |
+| List Box | Update Select tool |
 | Check Box | Update Value |
 | File Browse | Update Value |
 

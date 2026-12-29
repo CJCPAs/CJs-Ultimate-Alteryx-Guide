@@ -42,8 +42,8 @@ Sorting is expensive. Only sort when:
 - Needed for output presentation
 
 ### 4. Use Browse Sparingly
-Browse tools load data into memory:
-- Disable during production runs
+Each Browse tool writes a temporary file, which uses disk space and time ([Browse Tool](https://help.alteryx.com/current/en/designer/tools/in-out-tools/browse-tool.html)):
+- Disable during production runs (**Runtime** tab > **Disable All Browse Tools**)
 - Remove from final workflows
 - Use only for debugging
 
@@ -52,7 +52,7 @@ Browse tools load data into memory:
 ## Memory Management
 
 ### Understanding Memory Usage
-Alteryx loads data into memory. More data = more memory.
+Some tools, such as Sort, Join, and Summarize, need to hold a lot of data at once. When memory runs out, Designer writes to temporary files on disk, which is slower.
 
 ### Reduce Data Size
 | Action | Impact |
@@ -60,13 +60,14 @@ Alteryx loads data into memory. More data = more memory.
 | Remove columns | Reduces width |
 | Filter rows | Reduces height |
 | Use smaller data types | Reduces per-cell size |
-| Convert V_String to String | Fixed allocation |
+| Use String only for short, fixed-length codes | Avoids oversized fields |
 
 ### Auto Field Tool
-Automatically optimizes data types:
+Reduces field sizes to fit the data:
 ```
 [Input]──[Auto Field]──[Continue...]
 ```
+It reads every record first, so test whether it saves time overall.
 
 ### String Size Optimization
 ```
@@ -79,16 +80,15 @@ After:  String(50) × 1M rows = 50 MB
 ## Workflow Design for Performance
 
 ### Parallel Processing
-Alteryx can process multiple branches simultaneously:
+The AMP Engine is multithreaded and can work on several parts of the data and workflow at once:
 ```
        ┌──[Process A]──┐
 [Data]─┤               ├──[Join]──[Output]
        └──[Process B]──┘
 ```
-Both branches process in parallel.
 
 ### Avoid Bottlenecks
-Single-threaded operations slow everything:
+Some operations are expensive:
 - Large sorts
 - Complex regex on every row
 - Spatial operations
@@ -96,9 +96,10 @@ Single-threaded operations slow everything:
 ### Container Disabling
 Disable containers you don't need during development:
 ```
-[Input]──[Container: Disabled]──[Output]
-         (Skipped during run)
+[Input]─┬──[Main Process]──[Output]
+        └──[Container: Disabled (extra checks)]
 ```
+Tools in a disabled container do not run, and tools after it get no data from it. A disabled container is not a bypass.
 
 ---
 
@@ -117,7 +118,7 @@ Disable containers you don't need during development:
 ### Formula Tool
 - Keep expressions simple
 - Pre-calculate constants
-- Avoid nested IIF statements
+- Avoid deeply nested IIF statements
 
 ### Sort Tool
 - Only sort when necessary
@@ -126,7 +127,6 @@ Disable containers you don't need during development:
 
 ### Regex
 - Simple patterns faster
-- Pre-compile complex patterns
 - Consider string functions first
 
 ---
@@ -140,7 +140,7 @@ Disable containers you don't need during development:
 
 ### In-DB Advantages
 - Processing happens in database
-- Only results transfer to Alteryx
+- Only results transfer to Alteryx when you use Data Stream Out
 - Leverages database indexes
 
 ### In-DB Tools
@@ -189,15 +189,15 @@ Process in batches:
 
 ### Performance Profiling
 Enable profiling to see time per tool:
-1. **Options** > **User Settings**
-2. **Canvas** tab
-3. Enable **Record Performance Profiling**
+1. Click an empty area of the canvas
+2. In the Configuration window, open the **Runtime** tab
+3. Select **Enable Performance Profiling**
+4. Run the workflow and read the times in the Results window
+
+Profiling itself can slow the run, so turn it off afterward. See [Workflow Configuration](https://help.alteryx.com/designer/current/en/workflows/workflow-configuration.html).
 
 ### Results Window Timing
-After running, each tool shows:
-- Record count
-- Processing time
-- % of total time
+With profiling on, the Results window lists the time taken by each tool. With the AMP Engine, tools overlap, so read these as a guide to where time goes. See [Performance Profiling with AMP Engine](https://help.alteryx.com/current/en/designer/workflows/alteryx-amp-engine/performance-profiling-with-amp-engine.html).
 
 ### Identify Bottlenecks
 Look for:
@@ -210,26 +210,28 @@ Look for:
 ## Runtime Settings
 
 ### Workflow Settings
-**Workflow** > **Runtime** tab:
+Click an empty area of the canvas, then open the **Runtime** tab:
 
 | Setting | Purpose |
 |---------|---------|
-| Memory Limit | Cap memory usage |
-| Temp Files | Location for temp data |
-| Conveyors | Thread settings |
+| Memory Limit | Memory the engine may use. Alteryx advises leaving the default in most cases |
+| Temporary Files | Location for temp data |
+| Use AMP Engine | Switch the multithreaded engine on or off |
+| Disable All Browse Tools | Skip Browse tools |
 
 ### Temp File Location
 Use SSD for temp files:
 ```
 Options > User Settings > Edit User Settings > Defaults
-Set Temp Directory to SSD path
+Set Temporary Directory to SSD path
 ```
 
-### 64-bit Mode
-Use 64-bit Alteryx for:
-- Datasets > 2GB
-- Complex workflows
-- Memory-intensive operations
+### AMP Engine
+AMP is Alteryx's multithreaded engine. It has been the default for new workflows since release 2022.1, and older workflows may still use the original engine. See [AMP Engine](https://help.alteryx.com/current/en/designer/workflows/alteryx-amp-engine.html).
+
+- **Test before you switch an existing workflow.** Compare record counts and totals from both engines
+- **Do not rely on row order.** Records can come out in a different order. Add a Sort before Multi-Row Formula, Running Total, Record ID, Sample, Unique, or First/Last in Summarize
+- **Check the Memory settings.** AMP uses memory differently; see [AMP Memory Use](https://help.alteryx.com/current/en/designer/workflows/alteryx-amp-engine/amp-memory-use.html)
 
 ---
 
@@ -238,24 +240,24 @@ Use 64-bit Alteryx for:
 ### "Out of Memory"
 Causes:
 - Data too large for RAM
-- Memory leak
-- Too many Browse tools
+- Other programs using memory
+- A many-to-many join creating far more rows than expected
 
 Solutions:
 - Filter earlier
 - Use In-DB processing
 - Process in chunks
-- Increase virtual memory
+- Add RAM, or free disk space in the temp location
 
 ### Slow Joins
 Causes:
 - Large datasets
 - Many-to-many relationship
-- Unsorted data
+- Long text keys
 
 Solutions:
 - Filter before joining
-- Verify join type is correct
+- Verify join keys are correct
 - Check for duplicate keys
 
 ### Slow Sorts
@@ -300,11 +302,13 @@ Solutions:
 
 ## Performance Tips Summary
 
+*Typical impact, based on general experience, not measured. Profile your own workflow.*
+
 | Tip | Impact |
 |-----|--------|
 | Filter early | High |
 | Remove columns early | High |
-| Use Auto Field | Medium |
+| Use Auto Field | Varies |
 | Minimize sorts | Medium |
 | Use YXDB format | Medium |
 | In-DB for large data | High |

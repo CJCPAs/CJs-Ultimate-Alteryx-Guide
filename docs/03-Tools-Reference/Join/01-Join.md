@@ -6,7 +6,7 @@
 
 ## Overview
 
-The Join tool combines two data streams based on matching values in one or more key fields. Think of it like VLOOKUP on steroids.
+The Join tool combines two data streams based on matching values in one or more key fields. It does the job of a lookup such as VLOOKUP, but it returns every match, not only the first.
 
 **Category:** Join
 **Icon:** Two arrows merging
@@ -44,15 +44,20 @@ Specify which fields to match on:
 
 Fields don't need the same name, but must have compatible types.
 
-### Join Type
-Choose what to output:
+### Join by Specific Fields or by Record Position
+- **Specific fields** - Match on key values. This is the usual choice
+- **Record position** - Match row 1 to row 1, row 2 to row 2, and so on. Use it only when you are certain both inputs are in the same order
 
-| Type | Output | SQL Equivalent |
-|------|--------|----------------|
-| Inner | Only matching | INNER JOIN |
-| Left Outer | All left + matching right | LEFT JOIN |
-| Right Outer | All right + matching left | RIGHT JOIN |
-| Full Outer | All from both | FULL OUTER JOIN |
+**There is no "join type" setting.** The J output is always an inner join. To get other join types, connect the outputs you need to a **Union** tool, with J connected first so it sets the column layout:
+
+| Type | Outputs to Union | SQL Equivalent |
+|------|------------------|----------------|
+| Inner | J only (no Union needed) | INNER JOIN |
+| Left Outer | J + L | LEFT JOIN |
+| Right Outer | J + R | RIGHT JOIN |
+| Full Outer | J + L + R | FULL OUTER JOIN |
+
+Source: [Join Tool](https://help.alteryx.com/20241/en/designer/tools/join/join-tool.html).
 
 ### Select Output Fields
 Choose which fields to include from each input:
@@ -72,7 +77,7 @@ Right: B, C, D
 Result: B, C (only matching)
 ```
 
-### Left Outer Join
+### Left Outer Join (J + L)
 All left rows, matching right where available:
 ```
 Left:  A, B, C
@@ -80,7 +85,7 @@ Right: B, C, D
 Result: A (null), B (matched), C (matched)
 ```
 
-### Right Outer Join
+### Right Outer Join (J + R)
 All right rows, matching left where available:
 ```
 Left:  A, B, C
@@ -88,7 +93,7 @@ Right: B, C, D
 Result: B (matched), C (matched), D (null)
 ```
 
-### Full Outer Join
+### Full Outer Join (J + L + R)
 All rows from both, matching where possible:
 ```
 Left:  A, B, C
@@ -166,7 +171,7 @@ Right: ID=1, ID=1, ID=1 (3 rows)
 Result: 6 rows (2 × 3)
 ```
 
-**Warning:** Many-to-many joins can explode row counts!
+**Warning:** Many-to-many joins multiply rows, and any amounts summed afterward are overstated. Compare the total before and after the join.
 
 ---
 
@@ -178,13 +183,13 @@ Before joining:
 - Check for duplicates
 - Understand expected result
 
-### 2. Use Appropriate Join Type
-- Inner when you only want matches
-- Left when you need all primary records
-- Full Outer for reconciliation
+### 2. Use the Right Outputs
+- J only when you only want matches
+- J + L when you need all primary records
+- J + L + R for reconciliation
 
 ### 3. Handle Unmatched Records
-Don't ignore the L and R outputs:
+Don't ignore the L and R outputs. Records left there disappear from your result with no error:
 - Log for investigation
 - Handle with default values
 - Route to error handling
@@ -193,7 +198,7 @@ Don't ignore the L and R outputs:
 When both inputs have same field names:
 ```
 CustomerName (from Left)
-CustomerName_Right (from Right) ← Rename or remove
+Right_CustomerName (from Right) ← Rename or remove
 ```
 
 ### 5. Filter Before Joining
@@ -209,9 +214,9 @@ Reduce data before join for performance:
 
 ### Left Join with Default Values
 ```
-[Orders]─L─┐
-           ├─[Join]─J──[Formula: Fill nulls]──[Output]
-[Customers]─R─┘
+[Orders]─────L─┐         ┌─J─┐
+               ├─[Join]──┤   ├─[Union]──[Formula: Fill nulls]──[Output]
+[Customers]──R─┘         └─L─┘
 ```
 
 ### Find Missing/Extra Records
@@ -227,6 +232,7 @@ Reduce data before join for performance:
                  ├─[Join]─J──[Output]
 [Lookup Table]─R─┘
 ```
+Check that the L output is empty. If it is not, some records had no lookup value.
 
 ---
 
@@ -236,7 +242,7 @@ Reduce data before join for performance:
 - Check join fields match
 - Verify data types are compatible
 - Look for leading/trailing spaces
-- Check case sensitivity
+- Check upper and lower case. Join is case-sensitive, so `ABC` and `abc` do not match. Apply `Uppercase(Trim([Key]))` to both sides first
 
 ### "Too many rows in output"
 - Likely many-to-many join
@@ -244,13 +250,12 @@ Reduce data before join for performance:
 - De-duplicate before joining
 
 ### "Null values in joined fields"
-- Right side had no match
-- Using Left/Full Outer join
+- The record came through the L or R output, so the other side is empty
 - Add Formula to handle nulls
 
 ### "Type mismatch on join"
 - Convert types to match
-- String "123" won't match Int 123
+- A text key and a numeric key cannot be joined until the types agree
 - Use Formula/Select to convert
 
 ### Performance Issues
@@ -277,7 +282,7 @@ Right (Customers):
 | 100        | Alice   |
 | 101        | Bob     |
 
-Join on CustomerID → Inner Join
+Join on CustomerID, use the J output
 
 Result (J output):
 | OrderID | CustomerID | Amount | Name  |
@@ -299,16 +304,23 @@ Right (Customers):
 |------------|------|
 | 100        | Alice|
 
-Left Outer Join:
+J output (matched):
+| OrderID | CustomerID | Name  |
+|---------|------------|-------|
+| 1       | 100        | Alice |
 
-J output:
+L output (left, no match):
+| OrderID | CustomerID |
+|---------|------------|
+| 2       | 999        |
+
+R output: Empty (no unmatched right)
+
+Union of J + L (left outer join):
 | OrderID | CustomerID | Name  |
 |---------|------------|-------|
 | 1       | 100        | Alice |
 | 2       | 999        | NULL  |
-
-L output: Empty (all left matched or included)
-R output: Empty (no unmatched right)
 ```
 
 ---
@@ -316,8 +328,8 @@ R output: Empty (no unmatched right)
 ## Related Tools
 
 - [Union](02-Union.md) - Stack data vertically
-- [Find Replace](04-Find-Replace.md) - Simple lookups
-- [Join Multiple](05-Join-Multiple.md) - Join 3+ sources
+- [Find Replace](03-Other-Join-Tools.md#find-replace) - Simple lookups
+- [Join Multiple](03-Other-Join-Tools.md#join-multiple) - Join 3+ sources
 
 ---
 

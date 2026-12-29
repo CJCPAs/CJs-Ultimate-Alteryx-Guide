@@ -1,4 +1,4 @@
-# Data Cleaning Masterclass
+# Data Cleaning Techniques
 
 [Home](../../README.md) > [Use Cases](./README.md) > Data Cleaning
 
@@ -6,7 +6,7 @@
 
 ## The Reality of Data
 
-Real-world data is messy. Before analysis, you need to clean it. This guide covers the most common data quality issues and how to fix them.
+Real-world data is messy. Before analysis, you need to clean it. This guide covers common data quality issues and how to fix them. Always keep the original file unchanged and write cleaned data to a new file.
 
 ---
 
@@ -41,7 +41,7 @@ REGEX_Replace(Trim([Name]), "\s+", " ")
 ### Using Data Cleansing Tool
 1. Add Data Cleansing tool
 2. Select fields to clean
-3. Check "Remove Leading/Trailing Whitespace"
+3. Under the unwanted-characters options, select **Leading and Trailing Whitespace**
 
 ---
 
@@ -70,7 +70,9 @@ Lowercase([Category])
 |-------|----------|
 | UPPERCASE | Codes, IDs |
 | Title Case | Names, titles |
-| lowercase | Comparisons, URLs |
+| lowercase | Email addresses |
+
+**Note:** `TitleCase` changes names such as "McDonald" to "Mcdonald" and "USA" to "Usa". Review names before you replace them.
 
 ---
 
@@ -86,7 +88,7 @@ Lowercase([Category])
 Same date, different formats.
 
 ### The Solution
-Parse all to DateTime, then format consistently:
+Parse all to a Date field:
 
 ```
 // Parse various formats
@@ -94,12 +96,20 @@ IF REGEX_Match([Date], "^\d{2}/\d{2}/\d{4}$")
 THEN DateTimeParse([Date], "%m/%d/%Y")
 ELSEIF REGEX_Match([Date], "^\d{4}-\d{2}-\d{2}$")
 THEN DateTimeParse([Date], "%Y-%m-%d")
+ELSEIF REGEX_Match([Date], "^\d{1,2}-[A-Za-z]{3}-\d{4}$")
+THEN DateTimeParse([Date], "%d-%b-%Y")
+ELSEIF REGEX_Match([Date], "^(May|[A-Za-z]{4,}) \d{1,2}, \d{4}$")
+THEN DateTimeParse([Date], "%B %d, %Y")
 ELSE NULL()
 ENDIF
 
-// Then format output consistently
-DateTimeFormat([CleanDate], "%Y-%m-%d")
+// Only if a report needs text in a specific format
+DateTimeFormat([CleanDate], "%m/%d/%Y")
 ```
+
+**Check what was not parsed.** Any format not listed becomes Null. Filter for records where the clean date is Null but the original is not empty, and add a rule or fix them by hand.
+
+**Check month-first or day-first.** `03/04/2024` fits both. The rule above assumes US month-first order. Confirm with whoever supplied the file.
 
 ---
 
@@ -118,13 +128,20 @@ DateTimeFormat([CleanDate], "%Y-%m-%d")
 // Remove all non-digits
 [CleanPhone] = REGEX_Replace([Phone], "[^0-9]", "")
 
-// Format consistently
-"(" + Left([CleanPhone], 3) + ") " +
-Substring([CleanPhone], 3, 3) + "-" +
-Right([CleanPhone], 4)
+// Drop a leading US country code (11 digits starting with 1)
+[CleanPhone] = IF Length([CleanPhone]) = 11 AND Left([CleanPhone], 1) = "1"
+THEN Right([CleanPhone], 10) ELSE [CleanPhone] ENDIF
+
+// Format only when there are exactly 10 digits
+IF Length([CleanPhone]) = 10
+THEN "(" + Left([CleanPhone], 3) + ") " + Substring([CleanPhone], 3, 3) + "-" + Right([CleanPhone], 4)
+ELSE NULL()
+ENDIF
 ```
 
-Result: "(555) 123-4567"
+Result for all four: "(555) 123-4567"
+
+Without the country-code step, "+1 555 123 4567" would come out as "(155) 512-4567". Keep the original field so you can review any number that comes out Null. These rules are for US and Canadian numbers only.
 
 ---
 
@@ -141,7 +158,7 @@ Result: "(555) 123-4567"
 ```
 IsNull([Field]) OR
 [Field] = "" OR
-Uppercase([Field]) IN ("N/A", "NA", "UNKNOWN", "-", "NULL")
+Uppercase(Trim([Field])) IN ("N/A", "NA", "UNKNOWN", "-", "NULL")
 ```
 
 ### Handling Options
@@ -150,6 +167,7 @@ Uppercase([Field]) IN ("N/A", "NA", "UNKNOWN", "-", "NULL")
 IIF(IsNull([Field]) OR [Field] = "", "Unknown", [Field])
 
 // Replace with calculated value (e.g., average)
+// An estimate: flag these rows and disclose it. Do not use it for accounting records
 IIF(IsNull([Amount]), [AvgAmount], [Amount])
 
 // Keep as NULL (for later filtering)
@@ -162,21 +180,24 @@ IF [Field] IN ("N/A", "", "-") THEN NULL() ELSE [Field] ENDIF
 
 ### Simple Duplicates
 Use **Unique** tool:
-1. Select key fields
-2. Check "Unique" for deduplication
+1. Select the fields that identify a duplicate
+2. The **U** output has the first record of each group
+3. The **D** output has the rest; review it before you discard anything
 
 ### Keeping Specific Duplicate
-Use **Summarize** tool:
+Sort first, so the record you want comes first in each group:
 ```
-Group By: CustomerID
-First: CustomerName (keeps first occurrence)
-Max: LastOrderDate (keeps most recent)
+[Sort: CustomerID ascending, LastOrderDate descending]──[Unique on CustomerID]
+U output: the most recent record for each customer
 ```
+Turn off **Use Dictionary Order** in the Sort tool for this. With the AMP Engine, Unique can [keep a different record](https://help.alteryx.com/current/en/designer/workflows/alteryx-amp-engine/tool-use-with-amp.html) than the original engine did, so check the result. When it matters which record you keep, use the row-number method below.
+
+**Avoid** using Summarize with First on one field and Max on another. That can combine a name from one record with a date from a different one.
 
 ### Complex Deduplication
 ```
-// Add row number per group
-[Input]──[Multi-Row Formula: Row number by group]
+// Sort, then add row number per group
+[Input]──[Sort]──[Multi-Row Formula: Row number by group]
 
 // Keep only row 1 per group
 [Filter: RowNum = 1]
@@ -206,12 +227,13 @@ Then use **Find Replace** tool:
            ↑
     [Lookup Table]
 ```
+Choose to match the **entire field**. Matching any part of the field can change values you did not intend, because "electronic" is also part of "Electronics".
 
 ### The Solution: Formula
 ```
 IF Uppercase(Trim([Category])) IN ("ELECTRONICS", "ELECTRONIC", "ELECTR.")
 THEN "Electronics"
-ELSEIF ...
+ELSE [Category]
 ENDIF
 ```
 
@@ -230,6 +252,8 @@ ENDIF
 2. Set delimiter (space, comma, etc.)
 3. Specify number of columns
 
+Names with more than two parts ("Mary Ann Smith") need a rule for the extra pieces. Check records with an unexpected number of words before you split.
+
 ### The Solution: Regex
 ```
 // First name (before first space)
@@ -238,6 +262,7 @@ REGEX_Replace([FullName], "^(\S+).*", "$1")
 // Last name (after last space)
 REGEX_Replace([FullName], ".*\s(\S+)$", "$1")
 ```
+Trim the field first. A single-word name comes back as both the first and the last name.
 
 ---
 
@@ -282,6 +307,8 @@ Length([Phone]) = 10
 [Date] >= "1900-01-01" AND [Date] <= DateTimeToday()
 ```
 
+These checks show that a value has the right form, not that it is real or correct.
+
 ---
 
 ## Complete Cleaning Workflow
@@ -297,7 +324,7 @@ Length([Phone]) = 10
      ↓
 [Find Replace]────────── Standardize categories
      ↓
-[Test: Validation]────── Validate values
+[Filter: Validation]──── Validate values
      │
      ├─T─→ [Valid Data]──[Unique]──[Output]
      │
@@ -312,11 +339,14 @@ The Data Cleansing tool provides multiple options:
 
 | Option | Purpose |
 |--------|---------|
-| Null Values | Replace with blank/0/custom |
-| Whitespace | Trim, remove, normalize |
+| Null Data | Remove rows or columns that are entirely null |
+| Replace Nulls | With blanks (text) or 0 (numbers). **Do not use 0 where the amount is unknown** |
+| Whitespace | Trim ends, reduce duplicates, or remove all |
 | Case | Upper, lower, title |
 | Punctuation | Remove unwanted characters |
-| Tab/Line Breaks | Replace or remove |
+| Tab/Line Breaks | Remove or reduce |
+
+Some options are on by default, so review them all. Newer releases also have a faster **Data Cleanse Pro** tool that needs the AMP Engine. See [Data Cleansing Tool](https://help.alteryx.com/current/designer/data-cleansing-tool) and [Data Cleanse Pro Tool](https://help.alteryx.com/designer/current/en/tools/preparation/data-cleanse-pro-tool.html).
 
 ---
 
@@ -337,6 +367,7 @@ Record how you handled each issue.
 ### 4. Validate After Cleaning
 Verify cleaning worked:
 - Check record counts
+- Compare amount totals before and after
 - Spot-check samples
 - Test edge cases
 

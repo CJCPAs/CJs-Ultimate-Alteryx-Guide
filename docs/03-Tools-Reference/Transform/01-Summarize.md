@@ -9,7 +9,6 @@
 The Summarize tool groups data and calculates aggregations like sum, count, average, min, max, and more. Essential for reporting and analysis.
 
 **Category:** Transform
-**Icon:** Greek sigma (Σ)
 
 ---
 
@@ -53,7 +52,7 @@ Output:
 | Action | Description |
 |--------|-------------|
 | **Sum** | Total of all values |
-| **Count** | Number of rows |
+| **Count** | Number of rows, including rows where the field is null |
 | **Count Distinct** | Unique values only |
 | **Count Non-Null** | Non-null values |
 | **Count Null** | Null values only |
@@ -81,7 +80,7 @@ Output:
 |--------|-------------|
 | **Combine** | Merge spatial objects |
 | **Create Intersection** | Common area |
-| **Create Bounding Rect** | Enclosing rectangle |
+| **Create Bounding Rectangle** | Enclosing rectangle |
 
 ---
 
@@ -156,7 +155,7 @@ Sum: Amount → One row per Region-Category combination
 By default, Alteryx names aggregated fields:
 ```
 Sum_Amount
-Count_Records
+Count
 Avg_Price
 ```
 
@@ -164,7 +163,7 @@ Avg_Price
 Click the output field name to rename:
 ```
 Sum_Amount → TotalRevenue
-Count_Records → OrderCount
+Count → OrderCount
 ```
 
 ---
@@ -184,22 +183,24 @@ Calculate specific percentile:
 ```
 Action: Percentile
 Field: Score
-Percentile: 0.25 (for 25th percentile)
+Percentile: 25 (for the 25th percentile; the default is 50)
 ```
 
 ### Weighted Average
+Use the separate **Weighted Average** tool in the Transform category, or calculate it:
 ```
-Action: Weighted Average
-Field: Price
-Weight Field: Quantity
+1. Formula:   [Weighted] = [Price] * [Quantity]
+2. Summarize: Sum Weighted, Sum Quantity
+3. Formula:   [WeightedAvgPrice] = [Sum_Weighted] / [Sum_Quantity]
 ```
+Rows with a null price or quantity need attention first, because a missing price with a real quantity pulls the average down.
 
 ---
 
 ## Best Practices
 
 ### 1. Sort Before Summarize (Optional)
-Summarize doesn't require sorted input, but results are easier to review if sorted.
+Sorting is not needed for Sum, Count, Min, Max, or Avg. It **is** needed for **First**, **Last**, and **Concat**, because those depend on row order.
 
 ### 2. Use Meaningful Field Names
 Rename output fields:
@@ -215,7 +216,7 @@ Count → NumberOfOrders
 - Use COUNT DISTINCT for unique counts
 
 ### 4. Handle Nulls
-- COUNT excludes nulls
+- COUNT includes rows where the field is null
 - COUNT NON NULL / COUNT NULL for explicit handling
 - SUM, AVG ignore nulls
 
@@ -246,7 +247,7 @@ Combine with Running Total for cumulative:
 ### Percentage of Total
 ```
 1. Summarize for totals
-2. Append total to detail
+2. Append total to detail (Append Fields tool)
 3. Calculate: Detail / Total * 100
 ```
 
@@ -257,10 +258,11 @@ Combine with Running Total for cumulative:
 ### Missing Groups
 - Check Group By field for nulls
 - Nulls are treated as a group
+- "West" and "WEST" may come out as separate groups; standardize case and trim spaces first
 - Clean data before summarizing
 
 ### Unexpected Counts
-- COUNT counts rows, not values
+- COUNT counts rows, not values, and includes nulls
 - Use COUNT DISTINCT for unique
 - Use COUNT NON NULL to exclude nulls
 
@@ -309,7 +311,7 @@ Configuration:
 - Avg: Price
 - Count Distinct: StoreID
 
-Output:
+Output (illustrative):
 | Product | Min | Max | Avg  | UniqueStores |
 |---------|-----|-----|------|--------------|
 | Widget  | 10  | 15  | 12.5 | 5            |
@@ -339,10 +341,10 @@ Output:
 
 ## Related Tools
 
-- [Running Total](02-Running-Total.md) - Cumulative calculations
-- [Cross Tab](04-Cross-Tab.md) - Pivot with aggregation
-- [Unique](06-Unique.md) - De-duplication
+- [Running Total](02-Other-Transform-Tools.md#running-total) - Cumulative calculations
+- [Cross Tab](02-Other-Transform-Tools.md#cross-tab) - Pivot with aggregation
+- [Unique](../Preparation/04-Other-Preparation-Tools.md#unique) - De-duplication
 
 ---
 
-[← Transform Tools](./README.md) | [Next: Running Total →](02-Running-Total.md)
+[← Transform Tools](./README.md) | [Next: Running Total →](02-Other-Transform-Tools.md#running-total)
